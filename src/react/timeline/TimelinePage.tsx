@@ -1,7 +1,7 @@
 import type { Location } from "../../types";
 import type { CaseData } from "../loadCaseData";
-import TimelineFilters from "../components/timeline/TimelineFilters";
-import TimelineEventItem from "../components/timeline/TimelineEventItem";
+import TimelineFilters from "./TimelineFilters";
+import TimelineEventItem from "./TimelineEventItem";
 
 type TimelinePageProps = {
   data: CaseData;

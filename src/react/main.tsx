@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import LoadingOverlay from "./components/LoadingOverlay";
+import LoadingOverlay from "./shell/LoadingOverlay";
 import { loadCaseData } from "./loadCaseData";
 
 const rootElement = document.getElementById("root");

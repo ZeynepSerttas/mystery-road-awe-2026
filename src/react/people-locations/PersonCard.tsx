@@ -1,4 +1,4 @@
-import type { Person } from "../../../types";
+import type { Person } from "../../types";
 
 type PersonCardProps = {
   person: Person;

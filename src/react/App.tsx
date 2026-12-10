@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import type { ViewName } from "../types";
-import AppHeader from "./components/AppHeader";
+import AppHeader from "./shell/AppHeader";
 import type { CaseData } from "./loadCaseData";
-import DashboardPage from "./pages/DashboardPage";
-import EvidencePage from "./pages/EvidencePage";
-import KeyDemoPage from "./pages/KeyDemoPage";
-import PeopleLocationsPage from "./pages/PeopleLocationsPage";
-import type { PeopleTab } from "./pages/PeopleLocationsPage";
-import TimelinePage from "./pages/TimelinePage";
-import WorkspacePage from "./pages/WorkspacePage";
+import DashboardPage from "./dashboard/DashboardPage";
+import EvidencePage from "./evidence/EvidencePage";
+import KeyDemoPage from "./key-demo/KeyDemoPage";
+import PeopleLocationsPage from "./people-locations/PeopleLocationsPage";
+import type { PeopleTab } from "./people-locations/PeopleLocationsPage";
+import TimelinePage from "./timeline/TimelinePage";
+import WorkspacePage from "./workspace/WorkspacePage";
 
 const validViews: ViewName[] = ["dashboard", "evidence", "people", "timeline", "workspace"];
 

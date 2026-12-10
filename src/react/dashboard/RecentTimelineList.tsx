@@ -1,6 +1,6 @@
-import type { TimelineEvent } from "../../../types";
-import { formatDate } from "../../../utils/format";
-import Panel from "../Panel";
+import type { TimelineEvent } from "../../types";
+import { formatDate } from "../../utils/format";
+import Panel from "../components/Panel";
 
 type RecentTimelineListProps = {
   timeline: TimelineEvent[];

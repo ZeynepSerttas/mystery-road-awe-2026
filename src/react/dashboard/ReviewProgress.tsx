@@ -1,4 +1,4 @@
-import Panel from "../Panel";
+import Panel from "../components/Panel";
 
 type ReviewProgressProps = {
   reviewedCount: number;

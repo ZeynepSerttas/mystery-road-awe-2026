@@ -1,4 +1,4 @@
-import type { Location, Person } from "../../../types";
+import type { Location, Person } from "../../types";
 
 type TimelineFiltersProps = {
   people: Person[];

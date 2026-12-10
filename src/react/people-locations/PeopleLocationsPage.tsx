@@ -1,7 +1,7 @@
 import type { Evidence, Person } from "../../types";
 import type { CaseData } from "../loadCaseData";
-import PersonCard from "../components/people/PersonCard";
-import LocationCard from "../components/people/LocationCard";
+import PersonCard from "./PersonCard";
+import LocationCard from "./LocationCard";
 
 export type PeopleTab = "people" | "locations";
 

@@ -1,4 +1,4 @@
-import type { CaseInfo } from "../../../types";
+import type { CaseInfo } from "../../types";
 
 type CaseSummaryCardProps = {
   caseInfo: CaseInfo;

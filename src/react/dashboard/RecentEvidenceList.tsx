@@ -1,6 +1,6 @@
-import type { Evidence } from "../../../types";
-import { getStatusBadgeClass } from "../../../utils/format";
-import Panel from "../Panel";
+import type { Evidence } from "../../types";
+import { getStatusBadgeClass } from "../../utils/format";
+import Panel from "../components/Panel";
 
 type RecentEvidenceListProps = {
   evidence: Evidence[];

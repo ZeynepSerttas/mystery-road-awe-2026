@@ -1,5 +1,5 @@
-import type { TimelineEvent } from "../../../types";
-import { certaintyBadgeClass, formatDate } from "../../../utils/format";
+import type { TimelineEvent } from "../../types";
+import { certaintyBadgeClass, formatDate } from "../../utils/format";
 
 type TimelineEventItemProps = {
   event: TimelineEvent;

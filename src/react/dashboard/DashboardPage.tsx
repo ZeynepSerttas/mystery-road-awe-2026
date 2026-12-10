@@ -1,9 +1,9 @@
 import type { CaseData } from "../loadCaseData";
-import CaseSummaryCard from "../components/dashboard/CaseSummaryCard";
-import StatCard from "../components/dashboard/StatCard";
-import ReviewProgress from "../components/dashboard/ReviewProgress";
-import RecentEvidenceList from "../components/dashboard/RecentEvidenceList";
-import RecentTimelineList from "../components/dashboard/RecentTimelineList";
+import CaseSummaryCard from "./CaseSummaryCard";
+import StatCard from "./StatCard";
+import ReviewProgress from "./ReviewProgress";
+import RecentEvidenceList from "./RecentEvidenceList";
+import RecentTimelineList from "./RecentTimelineList";
 
 type DashboardPageProps = {
   data: CaseData;
