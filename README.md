@@ -16,24 +16,53 @@ during the course will be to analyse, maintain, refactor, migrate, and extend it
 
 ## Running the application
 
-This application uses `fetch()` to load its case data from local JSON files, so it must be served
-over HTTP — opening `index.html` directly from the filesystem (`file://`) will not work in most
-browsers.
+You need Node.js 22.22 or newer. The app has two parts that run at the same time, each in its own
+terminal: the **backend** (port 3001, serves the case data) and the **frontend** (port 5173).
 
-Any static file server will do. For example, from the project root:
+**1. Install everything** (only the first time, or after pulling changes):
 
 ```bash
-# Python 3
-python -m http.server 8080
-
-# Node.js (no install required)
-npx serve .
-
-# VS Code
-# Use the "Live Server" extension
+npm install
 ```
 
-Then open `http://localhost:8080` (or whatever port your server prints) in your browser.
+**2. Start the backend** in the first terminal, and leave it running:
+
+```bash
+npm run server
+```
+
+It prints `Backend running on http://localhost:3001`.
+
+**3. Start the frontend** in a second terminal:
+
+```bash
+npm run dev
+```
+
+**4. Open the app:** <http://localhost:5173/react/>
+
+The old vanilla version is still at <http://localhost:5173/>. To stop a terminal, press `Ctrl + C`.
+
+### Backend (development only)
+
+The backend is a small read-only Express server in `server/`. It runs **only locally** and is not
+part of the GitHub Pages deployment. There, the app reads the same data from static JSON files.
+
+| URL | Data |
+|---|---|
+| `/api/case` | case summary |
+| `/api/evidence` | all evidence items |
+| `/api/people` | people |
+| `/api/locations` | locations |
+| `/api/timeline` | timeline events |
+
+To test slow or broken connections, every URL understands:
+
+- `?delay=2000` answers 2 seconds later
+- `?fail=1` answers with error 500
+
+For example <http://localhost:3001/api/evidence?delay=2000>. The Vite dev server passes all `/api`
+requests on to the backend, so the browser only talks to one address and CORS is not needed.
 
 ## Features
 

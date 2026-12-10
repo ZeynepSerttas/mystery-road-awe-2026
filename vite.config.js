@@ -9,6 +9,15 @@ import checker from "vite-plugin-checker";
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "/mystery-road-awe-2026/" : "/",
   plugins: [react(), checker({ typescript: true })],
+  // Only in development: the browser talks to Vite, Vite passes these paths on
+  // to the backend (npm run server). Same origin, so no CORS needed.
+  server: {
+    proxy: {
+      "/api": "http://localhost:3001",
+      // For Exercise 7, ws: true passes on WebSocket connections
+      "/ws": { target: "ws://localhost:3001", ws: true },
+    },
+  },
   build: {
     // Two pages during the migration: the vanilla app stays on index.html,
     // the React version lives on react/index.html (served as /react/).

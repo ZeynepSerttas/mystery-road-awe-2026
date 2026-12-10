@@ -14,6 +14,10 @@ export default [
       "no-var": "error",
     },
   },
+  {
+    files: ["server/**"],
+    languageOptions: { globals: globals.node },
+  },
   eslintConfigPrettier,
   {
     ignores: ["dist/", "public/", "node_modules/"],
