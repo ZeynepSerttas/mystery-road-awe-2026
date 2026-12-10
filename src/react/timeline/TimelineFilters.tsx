@@ -4,6 +4,8 @@ type TimelineFiltersProps = {
   people: Person[];
   locations: Location[];
   eventTypes: string[];
+  // Which person is preselected, "" means all people
+  initialPersonId: string;
 };
 
 // PRESENTATIONAL: only draws the dropdowns from its props. It does not know
@@ -25,7 +27,7 @@ function TimelineFilters(props: TimelineFiltersProps) {
         <label htmlFor="timelinePersonFilter" className="visually-hidden">
           Filter by person
         </label>
-        <select id="timelinePersonFilter" defaultValue="">
+        <select id="timelinePersonFilter" defaultValue={props.initialPersonId}>
           <option value="">All people</option>
           {props.people.map((person) => (
             <option key={person.id} value={person.id}>

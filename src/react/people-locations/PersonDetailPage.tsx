@@ -34,7 +34,11 @@ function PersonDetailPage(props: PersonDetailPageProps) {
         <Link to="/team/people">Back to all people</Link>
       </p>
       <div className="people-grid">
-        <PersonCard person={person} evidenceCount={evidence.length} />
+        <PersonCard person={person} evidenceCount={evidence.length}>
+          <Link to={"/timeline?person=" + person.id} className="btn btn-secondary btn-small">
+            Show on timeline
+          </Link>
+        </PersonCard>
         <Panel title="Related evidence">
           {evidence.length === 0 && <p>No related evidence.</p>}
           {evidence.map((item) => (
