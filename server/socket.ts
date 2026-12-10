@@ -2,6 +2,7 @@
 
 import type { Server } from "node:http";
 import { WebSocketServer } from "ws";
+import type { ClientMessage, ServerMessage } from "../shared/protocol.ts";
 import { WorkspaceSession } from "./session.ts";
 
 export function startWebSocketServer(server: Server) {
@@ -16,8 +17,12 @@ export function startWebSocketServer(server: Server) {
 
     socket.on("message", (data) => {
       console.log("message", data.toString());
-      // For now every message gets the same answer, there is no shared state yet
-      socket.send(JSON.stringify({ type: "workspace-state", bookmarks: [] }));
+      const message: ClientMessage = JSON.parse(data.toString());
+      if (message.type === "request-state") {
+        // No shared bookmarks yet, so the list is always empty
+        const answer: ServerMessage = { type: "workspace-state", bookmarks: [] };
+        socket.send(JSON.stringify(answer));
+      }
     });
 
     socket.on("close", (code) => {

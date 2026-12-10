@@ -1,4 +1,5 @@
 import { WebSocket } from "ws";
+import type { ServerMessage } from "../shared/protocol.ts";
 
 // The shared Workspace: knows all connected tabs and their names.
 export class WorkspaceSession {
@@ -22,7 +23,7 @@ export class WorkspaceSession {
   }
 
   // To one tab
-  private send(socket: WebSocket, message: object) {
+  private send(socket: WebSocket, message: ServerMessage) {
     // A connection that is just closing cannot receive anything
     if (socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
@@ -30,7 +31,7 @@ export class WorkspaceSession {
   }
 
   // To all tabs. The only loop over the connections in the whole server.
-  private broadcast(message: object) {
+  private broadcast(message: ServerMessage) {
     for (const socket of this.clients.keys()) {
       this.send(socket, message);
     }

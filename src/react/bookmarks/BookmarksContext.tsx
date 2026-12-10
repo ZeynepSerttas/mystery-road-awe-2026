@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import type { ClientMessage, ServerMessage } from "../../../shared/protocol";
 import { loadBookmarks, saveBookmarks } from "../storage";
 import { addBookmark, removeBookmark } from "./bookmarks";
 
@@ -41,14 +42,12 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
     socket.onopen = () => {
       console.log("open");
       setStatus("live");
-      socket.send(JSON.stringify({ type: "request-state" }));
+      send(socket, { type: "request-state" });
     };
 
     socket.onmessage = (event) => {
       console.log("message", event.data);
-      const message = JSON.parse(event.data);
-      if (message.type === "welcome") setMyName(message.name);
-      if (message.type === "presence-updated") setNames(message.names);
+      handleMessage(JSON.parse(event.data));
     };
 
     // Says nothing about the reason. onclose always comes right after it.
@@ -69,6 +68,26 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
     };
   }, []);
 
+  // Every message type has its own case. Inside a case, TypeScript knows
+  // exactly which fields the message has.
+  function handleMessage(message: ServerMessage) {
+    switch (message.type) {
+      case "welcome":
+        setMyName(message.name);
+        break;
+      case "presence-updated":
+        setNames(message.names);
+        break;
+      case "workspace-state":
+      case "bookmarks-updated":
+        // The server has no shared bookmarks yet
+        break;
+      default:
+        // Does not compile if a message type from the protocol has no case
+        assertNever(message);
+    }
+  }
+
   function toggleBookmark(id: string) {
     // loadBookmarks() instead of bookmarkIds: another tab may have changed
     // the bookmarks in the meantime, and that must not get lost
@@ -85,6 +104,14 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
       {props.children}
     </BookmarksContext>
   );
+}
+
+function send(socket: WebSocket, message: ClientMessage) {
+  socket.send(JSON.stringify(message));
+}
+
+function assertNever(message: never) {
+  console.warn("Unknown message from the server", message);
 }
 
 export function useBookmarks(): Bookmarks {
