@@ -41,13 +41,15 @@ function App(props: AppProps) {
   }
 
   function handleSaveNote(id: string, text: string) {
-    const newNotes = { ...notes, [id]: text };
+    // loadNotes() instead of the notes in state: another tab may have saved
+    // a note in the meantime, and it must not get lost
+    const newNotes = { ...loadNotes(), [id]: text };
     setNotes(newNotes);
     saveNotes(newNotes);
   }
 
   return (
-    <BookmarksProvider initialBookmarkIds={props.initialData.bookmarks}>
+    <BookmarksProvider>
       <HashRouter>
         <AppHeader />
         <main className="app-main">

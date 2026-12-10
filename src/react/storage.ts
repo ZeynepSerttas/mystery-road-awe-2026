@@ -58,6 +58,11 @@ export function saveNotes(notes: Notes): boolean {
   return writeJson(NOTES_KEY, notes);
 }
 
+export function loadBookmarks(): readonly string[] {
+  const stored = readJson(BOOKMARKS_KEY);
+  return Array.isArray(stored) ? (stored as string[]) : [];
+}
+
 export function saveBookmarks(bookmarkIds: readonly string[]): boolean {
   return writeJson(BOOKMARKS_KEY, bookmarkIds);
 }

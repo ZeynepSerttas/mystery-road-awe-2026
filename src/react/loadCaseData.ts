@@ -10,7 +10,6 @@ export type CaseData = {
   people: Person[];
   locations: Location[];
   timeline: TimelineEvent[];
-  bookmarks: string[];
 };
 
 async function fetchJson(fileName: string): Promise<unknown> {
@@ -20,23 +19,6 @@ async function fetchJson(fileName: string): Promise<unknown> {
     throw new Error("Could not load " + fileName);
   }
   return response.json();
-}
-
-// Same localStorage key the vanilla app writes to. Only read here, never written.
-function readBookmarks(): string[] {
-  try {
-    const raw = localStorage.getItem("remotion_bookmarks");
-    if (!raw) {
-      return [];
-    }
-    const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed as string[];
-    }
-    return [];
-  } catch {
-    return [];
-  }
 }
 
 export async function loadCaseData(): Promise<CaseData> {
@@ -54,6 +36,5 @@ export async function loadCaseData(): Promise<CaseData> {
     people: people,
     locations: locations,
     timeline: timeline,
-    bookmarks: readBookmarks(),
   };
 }
