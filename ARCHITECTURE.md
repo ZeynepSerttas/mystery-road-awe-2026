@@ -22,7 +22,8 @@ src/react/
 server/                 backend, only for local development
   caseData.js           loads the JSON files, checks evidence ids
   app.js                the REST endpoints (Express)
-  socket.ts             the WebSocket server, reads incoming messages
+  socket.ts             the WebSocket server, handles the messages
+  readMessage.ts        checks incoming messages, rejects invalid ones
   session.ts            connected tabs, names and shared bookmarks, broadcast
   index.js              starts everything on port 3001
 
@@ -175,3 +176,30 @@ the star only turns yellow when the server has answered.
 it in". If A and B click the same empty star at the same moment, the first click
 adds the bookmark and the second removes it again. Both wanted it, and it is
 gone. But both tabs still show the same thing.
+
+# Checking messages on the server
+
+`server/readMessage.ts` checks every message before it can change anything.
+Invalid ones are ignored and the reason is printed in the server terminal.
+
+| Message | Result |
+|---|---|
+| `hello` | rejected: not valid JSON |
+| `{"type":"delete-all"}` | rejected: unknown message type |
+| `{"type":"toggle-bookmark","evidenceId":"E99"}` | rejected: unknown evidence id |
+| anything longer than 1024 bytes | the connection is closed |
+
+To try it, open the app and paste this into the browser console:
+
+```js
+const socket = new WebSocket("ws://localhost:3001/ws");
+socket.onopen = () => {
+  socket.send("hello");
+  socket.send('{"type":"delete-all"}');
+  socket.send('{"type":"toggle-bookmark","evidenceId":"E99"}');
+  socket.send('{"type":"toggle-bookmark","evidenceId":"E04"}');
+};
+```
+
+The first three are rejected, the last one works: E04 gets a star in all tabs.
+So the server is still running.

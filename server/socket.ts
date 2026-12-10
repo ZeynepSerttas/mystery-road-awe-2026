@@ -2,11 +2,16 @@
 
 import type { Server } from "node:http";
 import { WebSocketServer } from "ws";
-import type { ClientMessage } from "../shared/protocol.ts";
+import { readMessage } from "./readMessage.ts";
 import { WorkspaceSession } from "./session.ts";
 
 export function startWebSocketServer(server: Server) {
-  const webSocketServer = new WebSocketServer({ server, path: "/ws" });
+  const webSocketServer = new WebSocketServer({
+    server,
+    path: "/ws",
+    // Bytes. Our messages are tiny, so nobody needs to send more.
+    maxPayload: 1024,
+  });
   // One session that everybody shares
   const session = new WorkspaceSession();
 
@@ -17,7 +22,10 @@ export function startWebSocketServer(server: Server) {
 
     socket.on("message", (data) => {
       console.log("message", data.toString());
-      const message: ClientMessage = JSON.parse(data.toString());
+      const message = readMessage(data.toString());
+      // Not valid, so it is simply ignored
+      if (!message) return;
+
       switch (message.type) {
         case "request-state":
           session.sendState(socket);
