@@ -6,6 +6,7 @@ import { loadNotes, saveBookmarks, saveNotes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
+import { filterAndSortEvidence } from "./filterEvidence";
 import type { FilterField } from "./filterEvidence";
 import { updateEvidence } from "./updateEvidence";
 import type { EvidenceChanges } from "./updateEvidence";
@@ -31,6 +32,10 @@ function EvidencePage(props: EvidencePageProps) {
   // /evidence -> undefined, /evidence/E04 -> "E04", then the details are open
   const { evidenceId } = useParams();
   const openItem = evidence.find((item) => item.id === evidenceId);
+
+  // Derived: calculated fresh on every render, not stored in state
+  const filters = { search, type, person, location, status, relevance, sort };
+  const visibleEvidence = filterAndSortEvidence(evidence, props.data.people, filters);
 
   // Every type once, for the type dropdown
   const types: string[] = [];
@@ -88,7 +93,7 @@ function EvidencePage(props: EvidencePageProps) {
         types={types}
         people={props.data.people}
         locations={props.data.locations}
-        values={{ search, type, person, location, status, relevance, sort }}
+        values={filters}
         onChange={handleFilterChange}
         onClear={handleClearFilters}
       />
@@ -101,7 +106,8 @@ function EvidencePage(props: EvidencePageProps) {
       )}
 
       <div className="evidence-grid">
-        {evidence.map((item) => (
+        {visibleEvidence.length === 0 && <p>No evidence matches the current filters.</p>}
+        {visibleEvidence.map((item) => (
           <EvidenceCard
             key={item.id}
             item={item}
