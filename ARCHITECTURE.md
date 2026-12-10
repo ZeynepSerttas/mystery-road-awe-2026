@@ -93,3 +93,54 @@ For Exercise 7, in `BookmarksContext.tsx`:
 | Hooks | `hooks/` | loading, error, cancelling, try again |
 | API | `api/client.ts` | URLs and `fetch`, nothing about React |
 | Backend | `server/` | where the data is stored |
+
+# Data flow from file to screen: the evidence list
+
+```
+public/data/evidence.json         the file
+        |   read once when the server starts
+        v
+server/caseData.js                in memory
+        |
+        v
+GET /api/evidence                 server/app.js (Express, port 3001)
+        |   JSON over HTTP, passed on by the Vite proxy
+        v
+getEvidence()                     api/client.ts, calls fetch
+        |   Promise<Evidence[]>
+        v
+useEvidenceData() -> useFetch()   hooks/, status loading / error / ready
+        |   state.data.evidence
+        v
+EvidencePage                      adds review changes, filters, sorts
+        |   one item per card as props
+        v
+EvidenceCard                      on screen
+```
+
+If one step silently stops, e.g. `useFetch` no longer calls `setState` in
+`.catch`: everything looks fine as long as the server works, but when it is
+down the spinner never goes away.
+
+# UX decision: every page loads for itself
+
+While data is loading, the header and the page title stay visible and only the
+content is replaced by a spinner. An error appears in the same place, with a
+"Try again" button. So the rest of the app can still be used: if only the
+evidence fails, locations and timeline still work.
+
+The error texts are short and say whether the server could not be reached or
+answered with an error, because the first one usually just means that the
+backend was not started.
+
+**What I would do differently with more time:** remember data that is already
+loaded. Now every page loads again on each visit, so with a slow server you see
+the spinner every time.
+
+# Prepared for Exercise 7 (WebSockets)
+
+- `server/index.js` creates the HTTP server itself, so a WebSocket server can
+  use the same port.
+- `server/caseData.js` does not depend on Express. The WebSocket server can
+  import `isKnownEvidenceId(id)` to check the ids in messages.
+- `vite.config.js` already passes on `/ws` to the backend (`ws: true`).
