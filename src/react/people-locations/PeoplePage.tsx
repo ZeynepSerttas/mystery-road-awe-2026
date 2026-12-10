@@ -1,25 +1,30 @@
 import { Link } from "react-router";
 import EmptyState from "../components/EmptyState";
-import type { CaseData } from "../loadCaseData";
+import FetchStatus from "../components/FetchStatus";
+import { usePeopleAndEvidence } from "../hooks/useCaseData";
 import PersonCard from "./PersonCard";
 import { getEvidenceForPerson } from "../lookups";
 
-type PeoplePageProps = {
-  data: CaseData;
-};
+function PeoplePage() {
+  const { state, retry } = usePeopleAndEvidence();
 
-function PeoplePage(props: PeoplePageProps) {
-  if (props.data.people.length === 0) {
+  if (state.status !== "ready") {
+    return <FetchStatus what="people" state={state} onRetry={retry} />;
+  }
+
+  const { people, evidence } = state.data;
+
+  if (people.length === 0) {
     return <EmptyState text="There are no people in this case yet." />;
   }
 
   return (
     <div className="people-grid">
-      {props.data.people.map((person) => (
+      {people.map((person) => (
         <PersonCard
           key={person.id}
           person={person}
-          evidenceCount={getEvidenceForPerson(props.data.evidence, person).length}
+          evidenceCount={getEvidenceForPerson(evidence, person).length}
         >
           <Link to={"/team/people/" + person.id} className="btn btn-secondary btn-small">
             View profile

@@ -1,27 +1,37 @@
 import { Link, useSearchParams } from "react-router";
 import EmptyState from "../components/EmptyState";
-import type { CaseData } from "../loadCaseData";
+import FetchStatus from "../components/FetchStatus";
+import { useTimelineData } from "../hooks/useCaseData";
 import { getLocationNames } from "../lookups";
 import TimelineFilters from "./TimelineFilters";
 import TimelineEventItem from "./TimelineEventItem";
 
-type TimelinePageProps = {
-  data: CaseData;
-};
-
 // FEATURE: takes the case data, works out what to show (event types, location
 // names) and passes it down. How it looks is the job of TimelineFilters and
 // TimelineEventItem.
-function TimelinePage(props: TimelinePageProps) {
+function TimelinePage() {
+  const { state, retry } = useTimelineData();
+
   // Only reads the URL, e.g. /timeline?person=nova-byte. No state, no onChange.
   const [searchParams] = useSearchParams();
   const personId = searchParams.get("person");
 
+  if (state.status !== "ready") {
+    return (
+      <section className="view active">
+        <h2>Investigation Timeline</h2>
+        <FetchStatus what="timeline" state={state} onRetry={retry} />
+      </section>
+    );
+  }
+
+  const { timeline, people, locations } = state.data;
+
   // undefined if there is no ?person=... or no person with this id.
   // Then all events are shown.
-  const selectedPerson = props.data.people.find((person) => person.id === personId);
+  const selectedPerson = people.find((person) => person.id === personId);
 
-  const allEvents = props.data.timeline;
+  const allEvents = timeline;
   let events = allEvents;
   if (selectedPerson) {
     events = allEvents.filter((event) => event.personIds.includes(selectedPerson.id));
@@ -52,8 +62,8 @@ function TimelinePage(props: TimelinePageProps) {
           React build new dropdowns when the URL has a different person. */}
       <TimelineFilters
         key={selectedPerson ? selectedPerson.id : "all"}
-        people={props.data.people}
-        locations={props.data.locations}
+        people={people}
+        locations={locations}
         eventTypes={eventTypes}
         initialPersonId={selectedPerson ? selectedPerson.id : ""}
       />
@@ -71,8 +81,8 @@ function TimelinePage(props: TimelinePageProps) {
           <TimelineEventItem
             key={event.id}
             event={event}
-            locationNames={getLocationNames(event.locationIds, props.data.locations)}
-            people={props.data.people.filter((person) => event.personIds.includes(person.id))}
+            locationNames={getLocationNames(event.locationIds, locations)}
+            people={people.filter((person) => event.personIds.includes(person.id))}
           />
         ))}
       </div>

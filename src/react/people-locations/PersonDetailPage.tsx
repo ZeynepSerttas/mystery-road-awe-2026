@@ -1,19 +1,22 @@
 import { Link, useParams } from "react-router";
+import FetchStatus from "../components/FetchStatus";
 import Panel from "../components/Panel";
-import type { CaseData } from "../loadCaseData";
+import { usePeopleAndEvidence } from "../hooks/useCaseData";
 import PersonCard from "./PersonCard";
 import { getEvidenceForPerson } from "../lookups";
 
-type PersonDetailPageProps = {
-  data: CaseData;
-};
-
 // One person, chosen by the URL: /team/people/nova-byte -> personId "nova-byte"
-function PersonDetailPage(props: PersonDetailPageProps) {
+function PersonDetailPage() {
+  const { state, retry } = usePeopleAndEvidence();
   // personId is "string | undefined" for TypeScript. The URL can contain
   // anything, so there may be no person with this id.
   const { personId } = useParams();
-  const person = props.data.people.find((p) => p.id === personId);
+
+  if (state.status !== "ready") {
+    return <FetchStatus what="person" state={state} onRetry={retry} />;
+  }
+
+  const person = state.data.people.find((p) => p.id === personId);
 
   if (!person) {
     return (
@@ -26,7 +29,7 @@ function PersonDetailPage(props: PersonDetailPageProps) {
     );
   }
 
-  const evidence = getEvidenceForPerson(props.data.evidence, person);
+  const evidence = getEvidenceForPerson(state.data.evidence, person);
 
   return (
     <>

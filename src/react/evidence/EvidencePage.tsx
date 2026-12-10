@@ -1,33 +1,46 @@
 import { useReducer } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import EmptyState from "../components/EmptyState";
-import type { CaseData } from "../loadCaseData";
+import FetchStatus from "../components/FetchStatus";
+import { useEvidenceData } from "../hooks/useCaseData";
 import type { Notes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
 import { filterAndSortEvidence, filterReducer, initialFilters } from "./filterEvidence";
-import type { EvidenceChanges } from "./updateEvidence";
+import { applyEvidenceChanges } from "./updateEvidence";
+import type { AllEvidenceChanges, EvidenceChanges } from "./updateEvidence";
 
 type EvidencePageProps = {
-  data: CaseData;
+  evidenceChanges: AllEvidenceChanges;
   notes: Notes;
   onChangeEvidence: (id: string, changes: EvidenceChanges) => void;
   onSaveNote: (id: string, text: string) => void;
 };
 
 function EvidencePage(props: EvidencePageProps) {
-  const evidence = props.data.evidence;
-
+  const { state, retry } = useEvidenceData();
   const [filters, dispatch] = useReducer(filterReducer, initialFilters);
 
   const navigate = useNavigate();
   // /evidence -> undefined, /evidence/E04 -> "E04", then the details are open
   const { evidenceId } = useParams();
+  if (state.status !== "ready") {
+    return (
+      <section className="view active">
+        <h2>Evidence Catalogue</h2>
+        <FetchStatus what="evidence" state={state} onRetry={retry} />
+      </section>
+    );
+  }
+
+  const { people, locations } = state.data;
+  const evidence = applyEvidenceChanges(state.data.evidence, props.evidenceChanges);
+
   const openItem = evidence.find((item) => item.id === evidenceId);
 
   // Derived: calculated fresh on every render, not stored in state
-  const visibleEvidence = filterAndSortEvidence(evidence, props.data.people, filters);
+  const visibleEvidence = filterAndSortEvidence(evidence, people, filters);
 
   // Every type once, for the type dropdown
   const types: string[] = [];
@@ -53,8 +66,8 @@ function EvidencePage(props: EvidencePageProps) {
 
       <EvidenceFilters
         types={types}
-        people={props.data.people}
-        locations={props.data.locations}
+        people={people}
+        locations={locations}
         values={filters}
         dispatch={dispatch}
       />
@@ -76,8 +89,8 @@ function EvidencePage(props: EvidencePageProps) {
       {openItem && (
         <EvidenceDetail
           item={openItem}
-          people={props.data.people}
-          locations={props.data.locations}
+          people={people}
+          locations={locations}
           note={props.notes[openItem.id] || ""}
           onChange={(changes) => props.onChangeEvidence(openItem.id, changes)}
           onSaveNote={(text) => props.onSaveNote(openItem.id, text)}

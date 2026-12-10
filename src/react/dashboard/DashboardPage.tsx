@@ -1,6 +1,9 @@
 import { Link } from "react-router";
 import { useBookmarks } from "../bookmarks/BookmarksContext";
-import type { CaseData } from "../loadCaseData";
+import FetchStatus from "../components/FetchStatus";
+import { applyEvidenceChanges } from "../evidence/updateEvidence";
+import type { AllEvidenceChanges } from "../evidence/updateEvidence";
+import { useDashboardData } from "../hooks/useCaseData";
 import CaseSummaryCard from "./CaseSummaryCard";
 import StatCard from "./StatCard";
 import ReviewProgress from "./ReviewProgress";
@@ -8,15 +11,28 @@ import RecentEvidenceList from "./RecentEvidenceList";
 import RecentTimelineList from "./RecentTimelineList";
 
 type DashboardPageProps = {
-  data: CaseData;
+  evidenceChanges: AllEvidenceChanges;
 };
 
 function DashboardPage(props: DashboardPageProps) {
   const { bookmarkIds } = useBookmarks();
+  const { state, retry } = useDashboardData();
+
+  if (state.status !== "ready") {
+    return (
+      <section className="view active">
+        <h2>Case Dashboard</h2>
+        <FetchStatus what="case file" state={state} onRetry={retry} />
+      </section>
+    );
+  }
+
+  const { caseInfo, people, locations, timeline } = state.data;
+  const evidence = applyEvidenceChanges(state.data.evidence, props.evidenceChanges);
 
   // Counted fresh on every render, not stored anywhere
   let reviewedCount = 0;
-  for (const item of props.data.evidence) {
+  for (const item of evidence) {
     if (item.status.toLowerCase() === "reviewed") {
       reviewedCount++;
     }
@@ -76,21 +92,21 @@ function DashboardPage(props: DashboardPageProps) {
         </div>
       </div>
 
-      <CaseSummaryCard caseInfo={props.data.caseInfo} />
+      <CaseSummaryCard caseInfo={caseInfo} />
 
       <div className="stat-grid">
-        <StatCard value={props.data.evidence.length} label="Evidence items" />
-        <StatCard value={props.data.people.length} label="People" />
-        <StatCard value={props.data.locations.length} label="Locations" />
+        <StatCard value={evidence.length} label="Evidence items" />
+        <StatCard value={people.length} label="People" />
+        <StatCard value={locations.length} label="Locations" />
         <StatCard value={bookmarkIds.length} label="Bookmarked" />
         <StatCard value={reviewedCount} label="Reviewed" />
       </div>
 
-      <ReviewProgress reviewedCount={reviewedCount} totalCount={props.data.evidence.length} />
+      <ReviewProgress reviewedCount={reviewedCount} totalCount={evidence.length} />
 
       <div className="dashboard-columns">
-        <RecentEvidenceList evidence={props.data.evidence} />
-        <RecentTimelineList timeline={props.data.timeline} />
+        <RecentEvidenceList evidence={evidence} />
+        <RecentTimelineList timeline={timeline} />
       </div>
     </section>
   );

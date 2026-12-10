@@ -2,14 +2,6 @@
 
 import type { CaseInfo, Evidence, Location, Person, TimelineEvent } from "../types";
 
-export type CaseData = {
-  caseInfo: CaseInfo;
-  evidence: Evidence[];
-  people: Person[];
-  locations: Location[];
-  timeline: TimelineEvent[];
-};
-
 // For testing: options in the page address are passed on to the backend.
 //   /react/?delay=2000       everything takes 2 seconds
 //   /react/?fail=evidence    loading the evidence fails
@@ -32,33 +24,34 @@ function getUrl(name: string): string {
   return import.meta.env.BASE_URL + "data/" + name + ".json";
 }
 
-async function fetchJson(name: string, signal: AbortSignal): Promise<unknown> {
+// The "as T" trusts that the data has the shape from types.ts.
+// Nothing checks this at runtime.
+async function getJson<T>(name: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(getUrl(name), { signal });
   if (!response.ok) {
     throw new Error("The server answered with error " + response.status + " for " + name + ".");
   }
-  return response.json();
+  return (await response.json()) as T;
 }
 
-export async function loadCaseData(signal: AbortSignal): Promise<CaseData> {
-  // All five at the same time, waits until the last one is there
-  const [caseInfo, evidence, people, locations, timeline] = await Promise.all([
-    fetchJson("case", signal),
-    fetchJson("evidence", signal),
-    fetchJson("people", signal),
-    fetchJson("locations", signal),
-    fetchJson("timeline", signal),
-  ]);
+export function getCase(signal: AbortSignal) {
+  return getJson<CaseInfo>("case", signal);
+}
 
-  // The "as" casts trust that the data has the shapes from types.ts.
-  // Nothing checks this at runtime.
-  return {
-    caseInfo: caseInfo as CaseInfo,
-    evidence: evidence as Evidence[],
-    people: people as Person[],
-    locations: locations as Location[],
-    timeline: timeline as TimelineEvent[],
-  };
+export function getEvidence(signal: AbortSignal) {
+  return getJson<Evidence[]>("evidence", signal);
+}
+
+export function getPeople(signal: AbortSignal) {
+  return getJson<Person[]>("people", signal);
+}
+
+export function getLocations(signal: AbortSignal) {
+  return getJson<Location[]>("locations", signal);
+}
+
+export function getTimeline(signal: AbortSignal) {
+  return getJson<TimelineEvent[]>("timeline", signal);
 }
 
 // Only for the race demo: search on the server, with an artificial delay
