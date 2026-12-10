@@ -1,5 +1,6 @@
 import { useReducer } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import EmptyState from "../components/EmptyState";
 import type { CaseData } from "../loadCaseData";
 import type { Notes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
@@ -35,6 +36,15 @@ function EvidencePage(props: EvidencePageProps) {
     if (!types.includes(itemType)) {
       types.push(itemType);
     }
+  }
+
+  if (evidence.length === 0) {
+    return (
+      <section className="view active">
+        <h2>Evidence Catalogue</h2>
+        <EmptyState text="There is no evidence in this case yet." />
+      </section>
+    );
   }
 
   return (

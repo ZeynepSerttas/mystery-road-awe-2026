@@ -60,8 +60,16 @@ To test slow or broken connections, every URL understands:
 
 - `?delay=2000` answers 2 seconds later
 - `?fail=1` answers with error 500
+- `?empty=1` answers with an empty list
 
-For example <http://localhost:3001/api/evidence?delay=2000>. The Vite dev server passes all `/api`
+For example <http://localhost:3001/api/evidence?delay=2000>. The same works for the whole app, by
+adding the option to the page address:
+
+- <http://localhost:5173/react/?delay=2000> everything takes 2 seconds
+- <http://localhost:5173/react/?fail=evidence> loading the evidence fails
+- <http://localhost:5173/react/?empty=evidence> there is no evidence
+
+The Vite dev server passes all `/api`
 requests on to the backend, so the browser only talks to one address and CORS is not needed.
 
 ## Features

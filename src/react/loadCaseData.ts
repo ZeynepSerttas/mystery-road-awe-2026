@@ -10,11 +10,24 @@ export type CaseData = {
   timeline: TimelineEvent[];
 };
 
+// For testing: options in the page address are passed on to the backend.
+//   /react/?delay=2000       everything takes 2 seconds
+//   /react/?fail=evidence    loading the evidence fails
+//   /react/?empty=evidence   there is no evidence
+function getTestOptions(name: string): string {
+  const pageOptions = new URLSearchParams(window.location.search);
+  const options = new URLSearchParams();
+  options.set("delay", pageOptions.get("delay") || "0");
+  if (pageOptions.get("fail") === name) options.set("fail", "1");
+  if (pageOptions.get("empty") === name) options.set("empty", "1");
+  return "?" + options.toString();
+}
+
 // In development everything comes from the backend (npm run server). GitHub
 // Pages has no backend, so the deployed app reads the static files instead.
 function getUrl(name: string): string {
   if (import.meta.env.DEV) {
-    return "/api/" + name;
+    return "/api/" + name + getTestOptions(name);
   }
   return import.meta.env.BASE_URL + "data/" + name + ".json";
 }
@@ -22,7 +35,7 @@ function getUrl(name: string): string {
 async function fetchJson(name: string): Promise<unknown> {
   const response = await fetch(getUrl(name));
   if (!response.ok) {
-    throw new Error("Could not load " + name + " (error " + response.status + ")");
+    throw new Error("The server answered with error " + response.status + " for " + name + ".");
   }
   return response.json();
 }

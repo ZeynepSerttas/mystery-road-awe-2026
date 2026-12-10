@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import EmptyState from "../components/EmptyState";
 import type { CaseData } from "../loadCaseData";
 import PersonCard from "./PersonCard";
 import { getEvidenceForPerson } from "../lookups";
@@ -8,6 +9,10 @@ type PeoplePageProps = {
 };
 
 function PeoplePage(props: PeoplePageProps) {
+  if (props.data.people.length === 0) {
+    return <EmptyState text="There are no people in this case yet." />;
+  }
+
   return (
     <div className="people-grid">
       {props.data.people.map((person) => (

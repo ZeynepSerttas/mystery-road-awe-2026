@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router";
+import EmptyState from "../components/EmptyState";
 import type { CaseData } from "../loadCaseData";
 import { getLocationNames } from "../lookups";
 import TimelineFilters from "./TimelineFilters";
@@ -32,6 +33,15 @@ function TimelinePage(props: TimelinePageProps) {
     if (!eventTypes.includes(event.type)) {
       eventTypes.push(event.type);
     }
+  }
+
+  if (allEvents.length === 0) {
+    return (
+      <section className="view active">
+        <h2>Investigation Timeline</h2>
+        <EmptyState text="There are no timeline events in this case yet." />
+      </section>
+    );
   }
 
   return (

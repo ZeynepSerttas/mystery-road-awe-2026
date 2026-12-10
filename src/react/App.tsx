@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router";
 import { BookmarksProvider } from "./bookmarks/BookmarksContext";
+import ErrorBanner from "./components/ErrorBanner";
+import Spinner from "./components/Spinner";
 import DashboardPage from "./dashboard/DashboardPage";
 import EffectDemoPage from "./effect-demo/EffectDemoPage";
 import EvidencePage from "./evidence/EvidencePage";
@@ -14,28 +16,42 @@ import PeoplePage from "./people-locations/PeoplePage";
 import PersonDetailPage from "./people-locations/PersonDetailPage";
 import TeamLayout from "./people-locations/TeamLayout";
 import AppHeader from "./shell/AppHeader";
-import LoadingOverlay from "./shell/LoadingOverlay";
 import NotFoundPage from "./shell/NotFoundPage";
 import { loadNotes, saveNotes } from "./storage";
 import TimelinePage from "./timeline/TimelinePage";
 import WorkspacePage from "./workspace/WorkspacePage";
 
+// Always exactly one of the three. "data" only exists when it is ready.
+type LoadState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; data: CaseData };
+
+function getErrorMessage(error: unknown): string {
+  // fetch throws a TypeError when there is no answer at all
+  if (error instanceof TypeError) {
+    return "The server could not be reached.";
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 // HashRouter keeps the route behind a #, e.g. /react/#/team/people.
 // GitHub Pages only serves real files, so a normal path like
 // /react/team/people would be a 404 there when the page is reloaded.
 function App() {
-  // null means: not loaded yet
-  const [serverData, setServerData] = useState<CaseData | null>(null);
+  const [state, setState] = useState<LoadState>({ status: "loading" });
+  // Counts up when the user clicks "Try again"
+  const [attempt, setAttempt] = useState(0);
 
   // Loading is an effect, because the server is outside of React.
-  // [] means: only once, when App appears on the page.
+  // [attempt] means: when App appears on the page, and on every "Try again".
   useEffect(() => {
-    loadCaseData().then((data) => setServerData(data));
-  }, []);
+    setState({ status: "loading" });
+    loadCaseData()
+      .then((data) => setState({ status: "ready", data: data }))
+      .catch((error) => setState({ status: "error", message: getErrorMessage(error) }));
+  }, [attempt]);
 
-  // These live here because several pages need them (dashboard, evidence,
-  // workspace) and App is the closest component above them.
-  // The bookmarks are in BookmarksProvider.
   const [evidenceChanges, setEvidenceChanges] = useState<AllEvidenceChanges>({});
   const [notes, setNotes] = useState(() => loadNotes());
 
@@ -52,14 +68,25 @@ function App() {
     saveNotes(newNotes);
   }
 
-  if (!serverData) {
-    return <LoadingOverlay message="Loading case file…" />;
+  if (state.status !== "ready") {
+    return (
+      <HashRouter>
+        <AppHeader />
+        <main className="app-main">
+          {state.status === "loading" ? (
+            <Spinner label="Loading case file…" />
+          ) : (
+            <ErrorBanner message={state.message} onRetry={() => setAttempt(attempt + 1)} />
+          )}
+        </main>
+      </HashRouter>
+    );
   }
 
   // The data from the server with the changes of the user on top
   const data: CaseData = {
-    ...serverData,
-    evidence: applyEvidenceChanges(serverData.evidence, evidenceChanges),
+    ...state.data,
+    evidence: applyEvidenceChanges(state.data.evidence, evidenceChanges),
   };
 
   return (
