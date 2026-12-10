@@ -1,6 +1,9 @@
 import MainNav from "./MainNav";
+import { useDocumentTitle } from "./useDocumentTitle";
 
 function AppHeader() {
+  useDocumentTitle();
+
   // BASE_URL is "/" in dev and "/mystery-road-awe-2026/" on GitHub Pages
   const logoUrl = import.meta.env.BASE_URL + "assets/logo/logo.svg";
 
