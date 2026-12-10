@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router";
 import { BookmarksProvider } from "./bookmarks/BookmarksContext";
+import LocalBookmarksProvider from "./bookmarks/LocalBookmarksProvider";
 import DashboardPage from "./dashboard/DashboardPage";
 import EffectDemoPage from "./effect-demo/EffectDemoPage";
 import EvidencePage from "./evidence/EvidencePage";
@@ -16,6 +17,9 @@ import { loadNotes, saveNotes } from "./storage";
 import RaceDemoPage from "./race-demo/RaceDemoPage";
 import TimelinePage from "./timeline/TimelinePage";
 import WorkspacePage from "./workspace/WorkspacePage";
+
+// GitHub Pages has no server, so the bookmarks stay in the browser there
+const Bookmarks = import.meta.env.DEV ? BookmarksProvider : LocalBookmarksProvider;
 
 // HashRouter keeps the route behind a #, e.g. /react/#/team/people.
 // GitHub Pages only serves real files, so a normal path like
@@ -40,7 +44,7 @@ function App() {
   }
 
   return (
-    <BookmarksProvider>
+    <Bookmarks>
       <HashRouter>
         <AppHeader />
         <main className="app-main">
@@ -94,7 +98,7 @@ function App() {
           <p>React version. All five views run on React.</p>
         </footer>
       </HashRouter>
-    </BookmarksProvider>
+    </Bookmarks>
   );
 }
 

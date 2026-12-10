@@ -1,3 +1,4 @@
+import ConnectionInfo from "./ConnectionInfo";
 import MainNav from "./MainNav";
 import { useDocumentTitle } from "./useDocumentTitle";
 
@@ -19,6 +20,7 @@ function AppHeader() {
             </p>
           </div>
         </div>
+        <ConnectionInfo />
         <MainNav />
       </div>
     </header>

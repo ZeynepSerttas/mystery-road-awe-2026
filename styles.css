@@ -883,3 +883,27 @@ a.tab-btn {
     display: block;
   }
 }
+
+/* Connection status in the header (React version) */
+.connection-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.connection-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e0a30a;
+}
+
+.connection-live {
+  background: #4cc26b;
+}
+
+.connection-disconnected {
+  background: #e5604d;
+}

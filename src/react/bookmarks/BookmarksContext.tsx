@@ -1,25 +1,65 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { loadBookmarks, saveBookmarks } from "../storage";
 import { addBookmark, removeBookmark } from "./bookmarks";
 
-// All that the rest of the app knows about bookmarks. Where they come from
-// (localStorage now, a server over WebSocket in Exercise 7) is only decided
-// in this file, so only this file has to change then.
+// "local" = there is no server (GitHub Pages)
+export type ConnectionStatus = "connecting" | "live" | "disconnected" | "local";
+
+// All that the rest of the app knows about bookmarks and the connection
 type Bookmarks = {
   bookmarkIds: readonly string[];
   toggleBookmark: (id: string) => void;
+  status: ConnectionStatus;
 };
 
-const BookmarksContext = createContext<Bookmarks | null>(null);
+export const BookmarksContext = createContext<Bookmarks | null>(null);
+
+// The same address as the page itself. Vite passes /ws on to the backend.
+const SOCKET_URL = "ws://" + location.host + "/ws";
 
 type BookmarksProviderProps = {
   children: ReactNode;
 };
 
-// Owns the bookmark state. Everything inside it can call useBookmarks().
+// Owns the bookmark state and the WebSocket connection. Everything inside it
+// can call useBookmarks().
 export function BookmarksProvider(props: BookmarksProviderProps) {
   const [bookmarkIds, setBookmarkIds] = useState(() => loadBookmarks());
+  const [status, setStatus] = useState<ConnectionStatus>("connecting");
+
+  // An effect, because the connection is something outside of React
+  useEffect(() => {
+    let cleanedUp = false;
+    const socket = new WebSocket(SOCKET_URL);
+
+    socket.onopen = () => {
+      console.log("open");
+      setStatus("live");
+      socket.send(JSON.stringify({ type: "request-state" }));
+    };
+
+    socket.onmessage = (event) => {
+      console.log("message", event.data);
+    };
+
+    // Says nothing about the reason. onclose always comes right after it.
+    socket.onerror = () => {
+      console.log("error");
+    };
+
+    socket.onclose = (event) => {
+      console.log("close", event.code);
+      // We closed it ourselves, so nothing is wrong
+      if (cleanedUp) return;
+      setStatus("disconnected");
+    };
+
+    return () => {
+      cleanedUp = true;
+      socket.close();
+    };
+  }, []);
 
   function toggleBookmark(id: string) {
     // loadBookmarks() instead of bookmarkIds: another tab may have changed
@@ -33,7 +73,9 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
   }
 
   return (
-    <BookmarksContext value={{ bookmarkIds, toggleBookmark }}>{props.children}</BookmarksContext>
+    <BookmarksContext value={{ bookmarkIds, toggleBookmark, status }}>
+      {props.children}
+    </BookmarksContext>
   );
 }
 

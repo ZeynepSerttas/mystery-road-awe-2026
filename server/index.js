@@ -3,13 +3,14 @@
 
 import { createServer } from "node:http";
 import { app } from "./app.js";
+import { startWebSocketServer } from "./socket.ts";
 
 const PORT = 3001;
 
-// Not app.listen(), because the WebSocket server in Exercise 7 needs the HTTP
-// server too. Then both run on the same port:
-//   new WebSocketServer({ server, path: "/ws" })
+// Not app.listen(), because the WebSocket server needs the HTTP server too.
+// This way both run on the same port.
 const server = createServer(app);
+startWebSocketServer(server);
 
 server.listen(PORT, () => {
   console.log("Backend running on http://localhost:" + PORT);
