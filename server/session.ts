@@ -1,21 +1,39 @@
 import { WebSocket } from "ws";
 import type { ServerMessage } from "../shared/protocol.ts";
 
-// The shared Workspace: knows all connected tabs and their names.
+// The shared Workspace: knows all connected tabs, their names and the shared
+// bookmarks. Everything is only in memory, so a restart of the server empties it.
 export class WorkspaceSession {
   // One entry per open tab: its connection and its display name
   private clients = new Map<WebSocket, string>();
+
+  // The ids of the bookmarked evidence. A Set, so no id can be in it twice.
+  private bookmarks = new Set<string>();
 
   join(socket: WebSocket) {
     const name = this.createName();
     this.clients.set(socket, name);
     this.send(socket, { type: "welcome", name });
+    this.sendState(socket);
     this.broadcastNames();
   }
 
   leave(socket: WebSocket) {
     this.clients.delete(socket);
     this.broadcastNames();
+  }
+
+  // The current bookmarks for one tab
+  sendState(socket: WebSocket) {
+    this.send(socket, { type: "workspace-state", bookmarks: [...this.bookmarks] });
+  }
+
+  toggleBookmark(evidenceId: string) {
+    if (this.bookmarks.has(evidenceId)) {
+      this.bookmarks.delete(evidenceId);
+    } else {
+      this.bookmarks.add(evidenceId);
+    }
   }
 
   private broadcastNames() {

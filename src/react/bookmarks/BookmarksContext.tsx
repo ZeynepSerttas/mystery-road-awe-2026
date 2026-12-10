@@ -1,8 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ClientMessage, ServerMessage } from "../../../shared/protocol";
-import { loadBookmarks, saveBookmarks } from "../storage";
-import { addBookmark, removeBookmark } from "./bookmarks";
 
 // "local" = there is no server (GitHub Pages)
 export type ConnectionStatus = "connecting" | "live" | "disconnected" | "local";
@@ -29,15 +27,20 @@ type BookmarksProviderProps = {
 // Owns the bookmark state and the WebSocket connection. Everything inside it
 // can call useBookmarks().
 export function BookmarksProvider(props: BookmarksProviderProps) {
-  const [bookmarkIds, setBookmarkIds] = useState(() => loadBookmarks());
+  // Always the last set the server sent us, never changed by a click directly
+  const [bookmarkIds, setBookmarkIds] = useState<readonly string[]>([]);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [myName, setMyName] = useState("");
   const [names, setNames] = useState<string[]>([]);
+  // The open connection, so that toggleBookmark can use it too. A ref and not
+  // state, because it is never shown on screen.
+  const socketRef = useRef<WebSocket | null>(null);
 
   // An effect, because the connection is something outside of React
   useEffect(() => {
     let cleanedUp = false;
     const socket = new WebSocket(SOCKET_URL);
+    socketRef.current = socket;
 
     socket.onopen = () => {
       console.log("open");
@@ -80,7 +83,8 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
         break;
       case "workspace-state":
       case "bookmarks-updated":
-        // The server has no shared bookmarks yet
+        // Both bring the complete list, it simply replaces the old one
+        setBookmarkIds(message.bookmarks);
         break;
       default:
         // Does not compile if a message type from the protocol has no case
@@ -88,15 +92,11 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
     }
   }
 
+  // Only tells the server. The star changes when the new list comes back.
   function toggleBookmark(id: string) {
-    // loadBookmarks() instead of bookmarkIds: another tab may have changed
-    // the bookmarks in the meantime, and that must not get lost
-    const savedIds = loadBookmarks();
-    const newIds = bookmarkIds.includes(id)
-      ? removeBookmark(savedIds, id)
-      : addBookmark(savedIds, id);
-    setBookmarkIds(newIds);
-    saveBookmarks(newIds);
+    const socket = socketRef.current;
+    if (!socket || status !== "live") return;
+    send(socket, { type: "toggle-bookmark", evidenceId: id });
   }
 
   return (

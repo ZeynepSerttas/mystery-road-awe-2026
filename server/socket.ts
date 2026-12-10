@@ -2,12 +2,12 @@
 
 import type { Server } from "node:http";
 import { WebSocketServer } from "ws";
-import type { ClientMessage, ServerMessage } from "../shared/protocol.ts";
+import type { ClientMessage } from "../shared/protocol.ts";
 import { WorkspaceSession } from "./session.ts";
 
 export function startWebSocketServer(server: Server) {
   const webSocketServer = new WebSocketServer({ server, path: "/ws" });
-  // One session that everybody shares. Only in memory, gone after a restart.
+  // One session that everybody shares
   const session = new WorkspaceSession();
 
   // Runs once for every tab that connects. socket is the connection to that tab.
@@ -18,10 +18,14 @@ export function startWebSocketServer(server: Server) {
     socket.on("message", (data) => {
       console.log("message", data.toString());
       const message: ClientMessage = JSON.parse(data.toString());
-      if (message.type === "request-state") {
-        // No shared bookmarks yet, so the list is always empty
-        const answer: ServerMessage = { type: "workspace-state", bookmarks: [] };
-        socket.send(JSON.stringify(answer));
+      switch (message.type) {
+        case "request-state":
+          session.sendState(socket);
+          break;
+        case "toggle-bookmark":
+          session.toggleBookmark(message.evidenceId);
+          session.sendState(socket);
+          break;
       }
     });
 
