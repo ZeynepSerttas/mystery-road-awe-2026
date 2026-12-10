@@ -19,6 +19,21 @@ app.use("/api", async (req, res, next) => {
   next();
 });
 
+// /api/evidence?q=camera only returns evidence with that text in the title or
+// summary (used by the race demo)
+app.get("/api/evidence", (req, res, next) => {
+  if (!req.query.q) {
+    next();
+    return;
+  }
+  const query = String(req.query.q).toLowerCase();
+  res.json(
+    caseData.evidence.filter((item) =>
+      (item.title + " " + item.summary).toLowerCase().includes(query),
+    ),
+  );
+});
+
 // GET /api/case, /api/evidence, /api/people, /api/locations, /api/timeline
 for (const name of Object.keys(caseData)) {
   app.get("/api/" + name, (req, res) => {

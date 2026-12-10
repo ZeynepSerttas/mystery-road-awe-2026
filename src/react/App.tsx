@@ -18,6 +18,7 @@ import TeamLayout from "./people-locations/TeamLayout";
 import AppHeader from "./shell/AppHeader";
 import NotFoundPage from "./shell/NotFoundPage";
 import { loadNotes, saveNotes } from "./storage";
+import RaceDemoPage from "./race-demo/RaceDemoPage";
 import TimelinePage from "./timeline/TimelinePage";
 import WorkspacePage from "./workspace/WorkspacePage";
 
@@ -46,10 +47,21 @@ function App() {
   // Loading is an effect, because the server is outside of React.
   // [attempt] means: when App appears on the page, and on every "Try again".
   useEffect(() => {
+    const controller = new AbortController();
     setState({ status: "loading" });
-    loadCaseData()
+
+    loadCaseData(controller.signal)
       .then((data) => setState({ status: "ready", data: data }))
-      .catch((error) => setState({ status: "error", message: getErrorMessage(error) }));
+      .catch((error) => {
+        // A cancelled request is not a real error
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+        setState({ status: "error", message: getErrorMessage(error) });
+      });
+
+    // Cancels the old requests before the effect runs again
+    return () => controller.abort();
   }, [attempt]);
 
   const [evidenceChanges, setEvidenceChanges] = useState<AllEvidenceChanges>({});
@@ -125,6 +137,9 @@ function App() {
 
             {/* Throwaway page for Exercise 6 Demo 1-3, only reachable by typing #/effect-demo */}
             <Route path="/effect-demo" element={<EffectDemoPage />} />
+
+            {/* Throwaway page for Exercise 6 Demo 7, only reachable by typing #/race-demo */}
+            <Route path="/race-demo" element={<RaceDemoPage />} />
 
             {/* Everything that matches no route above */}
             <Route path="*" element={<NotFoundPage />} />
