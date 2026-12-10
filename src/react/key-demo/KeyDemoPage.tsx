@@ -1,5 +1,5 @@
 // THROWAWAY DEMO for Exercise 4, Demo 4. Not part of the real app.
-// Open it with /react/#key-demo
+// Open it with /react/#/key-demo
 import { useState } from "react";
 import Panel from "../components/Panel";
 

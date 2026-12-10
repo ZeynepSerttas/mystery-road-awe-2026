@@ -1,83 +1,50 @@
-import { useEffect, useState } from "react";
-import type { ViewName } from "../types";
-import AppHeader from "./shell/AppHeader";
-import type { CaseData } from "./loadCaseData";
+import { HashRouter, Navigate, Route, Routes } from "react-router";
 import DashboardPage from "./dashboard/DashboardPage";
 import EvidencePage from "./evidence/EvidencePage";
 import KeyDemoPage from "./key-demo/KeyDemoPage";
-import PeopleLocationsPage from "./people-locations/PeopleLocationsPage";
-import type { PeopleTab } from "./people-locations/PeopleLocationsPage";
+import type { CaseData } from "./loadCaseData";
+import LocationsPage from "./people-locations/LocationsPage";
+import PeoplePage from "./people-locations/PeoplePage";
+import TeamLayout from "./people-locations/TeamLayout";
+import AppHeader from "./shell/AppHeader";
+import NotFoundPage from "./shell/NotFoundPage";
 import TimelinePage from "./timeline/TimelinePage";
 import WorkspacePage from "./workspace/WorkspacePage";
-
-const validViews: ViewName[] = ["dashboard", "evidence", "people", "timeline", "workspace"];
-
-// Reads the view from a hash, e.g. "#people" -> "people".
-// Anything unknown (or no hash at all) falls back to the dashboard.
-function getViewFromHash(hash: string): ViewName {
-  const name = hash.replace("#", "");
-  // Locations is a tab inside the People & Locations page
-  if (name === "locations") {
-    return "people";
-  }
-  for (const view of validViews) {
-    if (view === name) {
-      return view;
-    }
-  }
-  return "dashboard";
-}
 
 type AppProps = {
   data: CaseData;
 };
 
+// HashRouter keeps the route behind a #, e.g. /react/#/team/people.
+// GitHub Pages only serves real files, so a normal path like
+// /react/team/people would be a 404 there when the page is reloaded.
 function App(props: AppProps) {
-  // The whole hash is kept, not just the view, because "#people" and
-  // "#locations" are the same view but different tabs
-  const [currentHash, setCurrentHash] = useState(window.location.hash);
-
-  // Listen for hash changes (nav clicks, links, back/forward button)
-  useEffect(() => {
-    function handleHashChange() {
-      setCurrentHash(window.location.hash);
-    }
-
-    window.addEventListener("hashchange", handleHashChange);
-
-    // Remove the listener again when App is removed from the page
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, []);
-
-  const currentView = getViewFromHash(currentHash);
-
-  let activeTab: PeopleTab = "people";
-  if (currentHash === "#locations") {
-    activeTab = "locations";
-  }
-
-  let page = <DashboardPage data={props.data} />;
-  if (currentView === "evidence") {
-    page = <EvidencePage />;
-  } else if (currentView === "people") {
-    page = <PeopleLocationsPage data={props.data} activeTab={activeTab} />;
-  } else if (currentView === "timeline") {
-    page = <TimelinePage data={props.data} />;
-  } else if (currentView === "workspace") {
-    page = <WorkspacePage />;
-  }
-
-  // Throwaway page for Exercise 4 Demo 4, only reachable by typing #key-demo
-  if (currentHash === "#key-demo") {
-    page = <KeyDemoPage />;
-  }
-
   return (
-    <>
-      <AppHeader currentView={currentView} />
-      <main className="app-main">{page}</main>
+    <HashRouter>
+      <AppHeader />
+      <main className="app-main">
+        <Routes>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<DashboardPage data={props.data} />} />
+          <Route path="/evidence" element={<EvidencePage />} />
+
+          {/* TeamLayout shows the heading and tabs, the child route goes into its <Outlet /> */}
+          <Route path="/team" element={<TeamLayout />}>
+            <Route index element={<Navigate to="/team/people" replace />} />
+            <Route path="people" element={<PeoplePage data={props.data} />} />
+            <Route path="locations" element={<LocationsPage locations={props.data.locations} />} />
+          </Route>
+
+          <Route path="/timeline" element={<TimelinePage data={props.data} />} />
+          <Route path="/workspace" element={<WorkspacePage />} />
+
+          {/* Throwaway page for Exercise 4 Demo 4, only reachable by typing #/key-demo */}
+          <Route path="/key-demo" element={<KeyDemoPage />} />
+
+          {/* Everything that matches no route above */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
       <footer className="app-footer">
         <p>
           Project ReMotion Investigation Portal &mdash; Research Center AI, Software and IT-Security
@@ -85,7 +52,7 @@ function App(props: AppProps) {
         </p>
         <p>React version, migration in progress.</p>
       </footer>
-    </>
+    </HashRouter>
   );
 }
 

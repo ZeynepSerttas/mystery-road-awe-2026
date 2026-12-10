@@ -1,11 +1,6 @@
-import type { ViewName } from "../../types";
 import MainNav from "./MainNav";
 
-type AppHeaderProps = {
-  currentView: ViewName;
-};
-
-function AppHeader(props: AppHeaderProps) {
+function AppHeader() {
   // BASE_URL is "/" in dev and "/mystery-road-awe-2026/" on GitHub Pages
   const logoUrl = import.meta.env.BASE_URL + "assets/logo/logo.svg";
 
@@ -21,7 +16,7 @@ function AppHeader(props: AppHeaderProps) {
             </p>
           </div>
         </div>
-        <MainNav currentView={props.currentView} />
+        <MainNav />
       </div>
     </header>
   );

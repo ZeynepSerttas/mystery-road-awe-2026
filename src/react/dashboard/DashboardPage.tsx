@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { CaseData } from "../loadCaseData";
 import CaseSummaryCard from "./CaseSummaryCard";
 import StatCard from "./StatCard";
@@ -35,9 +36,9 @@ function DashboardPage(props: DashboardPageProps) {
               Search, filter, and sort every evidence item. Open one for full details, related
               people and locations, and to add a private note.
             </p>
-            <a href="#evidence" className="btn btn-secondary btn-small">
+            <Link to="/evidence" className="btn btn-secondary btn-small">
               Go to Evidence
-            </a>
+            </Link>
           </div>
           <div className="howto-item">
             <h4>2. People & Locations</h4>
@@ -45,9 +46,9 @@ function DashboardPage(props: DashboardPageProps) {
               Read profiles and statements from the six team members involved, and look up the six
               key locations in the investigation.
             </p>
-            <a href="#people" className="btn btn-secondary btn-small">
+            <Link to="/team" className="btn btn-secondary btn-small">
               Go to People & Locations
-            </a>
+            </Link>
           </div>
           <div className="howto-item">
             <h4>3. Timeline</h4>
@@ -55,9 +56,9 @@ function DashboardPage(props: DashboardPageProps) {
               Walk through events in chronological order, filter by person, location, or type, and
               jump straight to the evidence behind any event.
             </p>
-            <a href="#timeline" className="btn btn-secondary btn-small">
+            <Link to="/timeline" className="btn btn-secondary btn-small">
               Go to Timeline
-            </a>
+            </Link>
           </div>
           <div className="howto-item">
             <h4>4. Investigator Workspace</h4>
@@ -65,9 +66,9 @@ function DashboardPage(props: DashboardPageProps) {
               Your bookmarked evidence and notes collect here. Draft a hypothesis — who you suspect,
               why, and how confident you are — it's saved automatically in your browser.
             </p>
-            <a href="#workspace" className="btn btn-secondary btn-small">
+            <Link to="/workspace" className="btn btn-secondary btn-small">
               Go to Workspace
-            </a>
+            </Link>
           </div>
         </div>
       </div>

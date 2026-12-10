@@ -1,40 +1,27 @@
-import type { ViewName } from "../../types";
+import { NavLink } from "react-router";
 
-type MainNavProps = {
-  currentView: ViewName;
-};
-
-const navItems: { view: ViewName; label: string }[] = [
-  { view: "dashboard", label: "Dashboard" },
-  { view: "evidence", label: "Evidence" },
-  { view: "people", label: "People & Locations" },
-  { view: "timeline", label: "Timeline" },
-  { view: "workspace", label: "Workspace" },
+const navItems: { path: string; label: string }[] = [
+  { path: "/dashboard", label: "Dashboard" },
+  { path: "/evidence", label: "Evidence" },
+  { path: "/team", label: "People & Locations" },
+  { path: "/timeline", label: "Timeline" },
+  { path: "/workspace", label: "Workspace" },
 ];
 
-function MainNav(props: MainNavProps) {
+function MainNav() {
   return (
     <nav className="main-nav" aria-label="Main navigation">
-      {navItems.map((item) => {
-        let className = "nav-btn";
-        if (item.view === props.currentView) {
-          className = "nav-btn active";
-        }
-
-        return (
-          <button
-            key={item.view}
-            type="button"
-            className={className}
-            // Only change the hash. App listens for hashchange and switches the page.
-            onClick={() => {
-              window.location.hash = item.view;
-            }}
-          >
-            {item.label}
-          </button>
-        );
-      })}
+      {navItems.map((item) => (
+        // NavLink knows by itself if it is active. "/team" is also active for
+        // everything below it, like "/team/people".
+        <NavLink
+          key={item.path}
+          to={item.path}
+          className={({ isActive }) => (isActive ? "nav-btn active" : "nav-btn")}
+        >
+          {item.label}
+        </NavLink>
+      ))}
     </nav>
   );
 }

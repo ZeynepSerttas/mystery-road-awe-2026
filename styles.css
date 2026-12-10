@@ -105,6 +105,11 @@ h4 {
   font-size: 0.88rem;
 }
 
+/* Nav items that are links (used by the React app) */
+a.nav-btn {
+  text-decoration: none;
+}
+
 .nav-btn:hover {
   background: rgba(255, 255, 255, 0.12);
 }
