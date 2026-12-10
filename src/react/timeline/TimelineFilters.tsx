@@ -11,7 +11,7 @@ type TimelineFiltersProps = {
 // PRESENTATIONAL: only draws the dropdowns from its props. It does not know
 // where the options come from.
 // The dropdowns have no onChange yet, so changing them does not filter
-// anything (comes in Exercise 5).
+// anything. Only the URL does, e.g. /timeline?person=nova-byte.
 function TimelineFilters(props: TimelineFiltersProps) {
   return (
     <div className="toolbar">

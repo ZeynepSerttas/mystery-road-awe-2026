@@ -91,7 +91,7 @@ function App(props: AppProps) {
             Project ReMotion Investigation Portal &mdash; Research Center AI, Software and
             IT-Security of HCW (fictional case study)
           </p>
-          <p>React version, migration in progress.</p>
+          <p>React version. All five views run on React.</p>
         </footer>
       </HashRouter>
     </BookmarksProvider>

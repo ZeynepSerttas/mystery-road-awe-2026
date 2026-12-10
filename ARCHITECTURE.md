@@ -4,14 +4,16 @@
 src/react/
   main.tsx, App.tsx     entry point and all routes
   loadCaseData.ts       loads the case data once at the start
+  storage.ts            everything that reads or writes localStorage
+  lookups.ts            small helpers to find things in the case data
   shell/                frame of the app: header, nav, loading, not found
   components/           shared: Panel, Badge
   bookmarks/            owns the bookmarks (Context)
   dashboard/            one folder per view (feature)
   people-locations/
   timeline/
-  evidence/             not migrated yet (Exercise 5)
-  workspace/            not migrated yet (Exercise 5)
+  evidence/
+  workspace/
   key-demo/             throwaway page for Exercise 4 Demo 4
 ```
 
@@ -30,11 +32,14 @@ presentational.
 
 | Feature | Presentational |
 |---|---|
-| `App` (which page for which URL) | `Panel`, `Badge`, `LoadingOverlay` |
+| `App` (routes, owns notes and evidence), `BookmarksProvider` (owns the bookmarks) | `Panel`, `Badge`, `LoadingOverlay` |
 | `DashboardPage` (counts the reviewed evidence) | `StatCard`, `CaseSummaryCard`, `ReviewProgress` |
 | `PeoplePage`, `PersonDetailPage` (pick the person, find their evidence) | `PersonCard`, `LocationCard`, `LocationsPage` |
 | `TimelinePage` (picks the events, builds the filter options) | `TimelineFilters`, `TimelineEventItem` |
-| `TeamLayout`, `MainNav` (the active link depends on the URL) | `AppHeader`, `NotFoundPage`, `EvidencePage`, `WorkspacePage` |
+| `TeamLayout`, `MainNav` (the active link depends on the URL) | `AppHeader`, `NotFoundPage` |
+| `EvidencePage` (owns the filters, works out the visible list) | `EvidenceCard`, `EvidenceFilters`, `EvidenceDetail` |
+| `WorkspacePage` (picks the bookmarked evidence), `HypothesisForm` (owns and saves the draft) | `BookmarkList`, `NotesList` |
+| `BookmarkButton` (reads and changes the bookmarks) | `NoteEditor` (only owns the text being typed) |
 
 Borderline: `RecentEvidenceList` and `RecentTimelineList` mostly draw, but they
 also pick the last 5 items themselves.
