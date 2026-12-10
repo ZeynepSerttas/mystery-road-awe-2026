@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
+import { HttpError } from "../api/client";
 
 // Always exactly one of the three. "data" only exists when it is ready.
 export type FetchState<T> =
   { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: T };
 
 function getErrorMessage(error: unknown): string {
-  // fetch throws a TypeError when there is no answer at all
-  if (error instanceof TypeError) {
+  // No answer at all is a TypeError. In development the request goes through
+  // Vite, which answers with 502 when the backend is not running.
+  if (error instanceof TypeError || (error instanceof HttpError && error.status === 502)) {
     return "The server could not be reached.";
   }
   return error instanceof Error ? error.message : String(error);

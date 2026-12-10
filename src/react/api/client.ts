@@ -1,6 +1,17 @@
-// Loads the case data. This is the only place that knows where it comes from.
+// The API layer: the only file that calls fetch and knows the URLs.
+// It knows nothing about React.
 
-import type { CaseInfo, Evidence, Location, Person, TimelineEvent } from "../types";
+import type { CaseInfo, Evidence, Location, Person, TimelineEvent } from "../../types";
+
+// The server answered, but with an error (e.g. 404 or 500)
+export class HttpError extends Error {
+  status: number;
+
+  constructor(status: number, name: string) {
+    super("The server answered with error " + status + " for " + name + ".");
+    this.status = status;
+  }
+}
 
 // For testing: options in the page address are passed on to the backend.
 //   /react/?delay=2000       everything takes 2 seconds
@@ -26,44 +37,36 @@ function getUrl(name: string): string {
 
 // The "as T" trusts that the data has the shape from types.ts.
 // Nothing checks this at runtime.
-async function getJson<T>(name: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(getUrl(name), { signal });
+async function getJson<T>(url: string, name: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error("The server answered with error " + response.status + " for " + name + ".");
+    throw new HttpError(response.status, name);
   }
   return (await response.json()) as T;
 }
 
 export function getCase(signal: AbortSignal) {
-  return getJson<CaseInfo>("case", signal);
+  return getJson<CaseInfo>(getUrl("case"), "case", signal);
 }
 
 export function getEvidence(signal: AbortSignal) {
-  return getJson<Evidence[]>("evidence", signal);
+  return getJson<Evidence[]>(getUrl("evidence"), "evidence", signal);
 }
 
 export function getPeople(signal: AbortSignal) {
-  return getJson<Person[]>("people", signal);
+  return getJson<Person[]>(getUrl("people"), "people", signal);
 }
 
 export function getLocations(signal: AbortSignal) {
-  return getJson<Location[]>("locations", signal);
+  return getJson<Location[]>(getUrl("locations"), "locations", signal);
 }
 
 export function getTimeline(signal: AbortSignal) {
-  return getJson<TimelineEvent[]>("timeline", signal);
+  return getJson<TimelineEvent[]>(getUrl("timeline"), "timeline", signal);
 }
 
 // Only for the race demo: search on the server, with an artificial delay
-export async function searchEvidence(
-  query: string,
-  delay: number,
-  signal: AbortSignal,
-): Promise<Evidence[]> {
+export function searchEvidence(query: string, delay: number, signal: AbortSignal) {
   const params = new URLSearchParams({ q: query, delay: String(delay) });
-  const response = await fetch("/api/evidence?" + params.toString(), { signal });
-  if (!response.ok) {
-    throw new Error("The server answered with error " + response.status + " for the search.");
-  }
-  return (await response.json()) as Evidence[];
+  return getJson<Evidence[]>("/api/evidence?" + params.toString(), "search", signal);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Evidence } from "../../types";
-import { searchEvidence } from "../loadCaseData";
+import { searchEvidence } from "../api/client";
 
 type SearchResult = {
   // Which search text this result belongs to

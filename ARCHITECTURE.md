@@ -3,18 +3,26 @@
 ```
 src/react/
   main.tsx, App.tsx     entry point and all routes
-  loadCaseData.ts       loads the case data once at the start
+  api/client.ts         the only file that calls fetch
+  hooks/                useFetch and one data hook per page
   storage.ts            everything that reads or writes localStorage
   lookups.ts            small helpers to find things in the case data
-  shell/                frame of the app: header, nav, loading, not found
-  components/           shared: Panel, Badge
+  shell/                frame of the app: header, nav, not found
+  components/           shared: Panel, Badge, Spinner, ErrorBanner, ...
   bookmarks/            owns the bookmarks (Context)
   dashboard/            one folder per view (feature)
   people-locations/
   timeline/
   evidence/
   workspace/
-  key-demo/             throwaway page for Exercise 4 Demo 4
+  key-demo/             throwaway pages for the exercises
+  effect-demo/
+  race-demo/
+
+server/                 read-only backend, only for local development
+  caseData.js           loads the JSON files, checks evidence ids
+  app.js                the REST endpoints (Express)
+  index.js              starts the HTTP server
 ```
 
 **Rule for shared vs. feature-local:** a component starts in the folder of the
@@ -26,15 +34,15 @@ and it knows nothing about either of them.
 
 # Presentational vs. feature components
 
-**Rule:** if it works with the whole case data or the URL, or decides what is
+**Rule:** if it loads data, works with the URL, or decides what is
 shown, it is a feature component. If it only draws what it gets as props, it is
 presentational.
 
 | Feature | Presentational |
 |---|---|
-| `App` (routes, owns notes and evidence), `BookmarksProvider` (owns the bookmarks) | `Panel`, `Badge`, `LoadingOverlay` |
+| `App` (routes, owns notes and evidence changes), `BookmarksProvider` (owns the bookmarks) | `Panel`, `Badge`, `Spinner`, `ErrorBanner`, `EmptyState` |
 | `DashboardPage` (counts the reviewed evidence) | `StatCard`, `CaseSummaryCard`, `ReviewProgress` |
-| `PeoplePage`, `PersonDetailPage` (pick the person, find their evidence) | `PersonCard`, `LocationCard`, `LocationsPage` |
+| `PeoplePage`, `PersonDetailPage`, `LocationsPage` (load data, pick the person, find their evidence) | `PersonCard`, `LocationCard` |
 | `TimelinePage` (picks the events, builds the filter options) | `TimelineFilters`, `TimelineEventItem` |
 | `TeamLayout`, `MainNav` (the active link depends on the URL) | `AppHeader`, `NotFoundPage` |
 | `EvidencePage` (owns the filters, works out the visible list) | `EvidenceCard`, `EvidenceFilters`, `EvidenceDetail` |
@@ -76,3 +84,12 @@ For Exercise 7, in `BookmarksContext.tsx`:
   saving a bookmark on click.
 - **Effect:** keeping something outside of React in sync with what is on
   screen, e.g. the document title, a key listener or loading data.
+
+# Layers: components, hooks, API
+
+| Layer | Files | Knows |
+|---|---|---|
+| Components | pages and everything below | how it looks, no `fetch` |
+| Hooks | `hooks/` | loading, error, cancelling, try again |
+| API | `api/client.ts` | URLs and `fetch`, nothing about React |
+| Backend | `server/` | where the data is stored |

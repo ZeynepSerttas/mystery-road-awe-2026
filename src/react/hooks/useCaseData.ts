@@ -1,7 +1,7 @@
 // One hook per page. Each one loads exactly what the page needs, all requests
 // at the same time. If one of them fails, the page shows the error.
 
-import { getCase, getEvidence, getLocations, getPeople, getTimeline } from "../loadCaseData";
+import { getCase, getEvidence, getLocations, getPeople, getTimeline } from "../api/client";
 import { useFetch } from "./useFetch";
 
 async function loadDashboard(signal: AbortSignal) {
