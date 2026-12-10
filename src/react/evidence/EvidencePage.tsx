@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { addBookmark, removeBookmark } from "../bookmarks/bookmarks";
 import type { CaseData } from "../loadCaseData";
-import { loadNotes, saveBookmarks, saveNotes } from "../storage";
+import { loadNotes, saveNotes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
@@ -13,10 +12,11 @@ import type { EvidenceChanges } from "./updateEvidence";
 
 type EvidencePageProps = {
   data: CaseData;
+  bookmarkIds: readonly string[];
+  onToggleBookmark: (id: string) => void;
 };
 
 function EvidencePage(props: EvidencePageProps) {
-  const [bookmarkIds, setBookmarkIds] = useState<readonly string[]>(props.data.bookmarks);
   const [evidence, setEvidence] = useState(props.data.evidence);
   const [notes, setNotes] = useState(() => loadNotes());
 
@@ -66,14 +66,6 @@ function EvidencePage(props: EvidencePageProps) {
     setRelevance("");
   }
 
-  function handleToggleBookmark(id: string) {
-    const newIds = bookmarkIds.includes(id)
-      ? removeBookmark(bookmarkIds, id)
-      : addBookmark(bookmarkIds, id);
-    setBookmarkIds(newIds);
-    saveBookmarks(newIds);
-  }
-
   // Not saved anywhere, a reload brings back the original values (like vanilla)
   function handleChangeEvidence(id: string, changes: EvidenceChanges) {
     setEvidence(updateEvidence(evidence, id, changes));
@@ -111,8 +103,8 @@ function EvidencePage(props: EvidencePageProps) {
           <EvidenceCard
             key={item.id}
             item={item}
-            isBookmarked={bookmarkIds.includes(item.id)}
-            onToggleBookmark={() => handleToggleBookmark(item.id)}
+            isBookmarked={props.bookmarkIds.includes(item.id)}
+            onToggleBookmark={() => props.onToggleBookmark(item.id)}
             onOpen={() => navigate("/evidence/" + item.id)}
           />
         ))}

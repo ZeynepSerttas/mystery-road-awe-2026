@@ -6,12 +6,11 @@ import NotesList from "./NotesList";
 
 type WorkspacePageProps = {
   data: CaseData;
+  bookmarkIds: readonly string[];
 };
 
 function WorkspacePage(props: WorkspacePageProps) {
-  const bookmarkedItems = props.data.evidence.filter((item) =>
-    props.data.bookmarks.includes(item.id),
-  );
+  const bookmarkedItems = props.data.evidence.filter((item) => props.bookmarkIds.includes(item.id));
 
   return (
     <section className="view active">
