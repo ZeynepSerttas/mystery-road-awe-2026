@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router";
 import type { Evidence, Location, Person } from "../../types";
 import { formatDate } from "../../utils/format";
 import { evidenceMentionsPerson, getLocationNames } from "../lookups";
@@ -17,6 +18,21 @@ type EvidenceDetailProps = {
 // Opens on top of the list as a box, because the URL is /evidence/<id>
 function EvidenceDetail(props: EvidenceDetailProps) {
   const item = props.item;
+  const navigate = useNavigate();
+
+  // Escape closes the details. Without the cleanup, every opened item would
+  // leave its listener behind, and Escape would still react on other pages.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        navigate("/evidence");
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [navigate]);
+
   const relatedPeople = props.people.filter((person) => evidenceMentionsPerson(item, person));
   const locationNames = getLocationNames(item.locationIds, props.locations);
 
