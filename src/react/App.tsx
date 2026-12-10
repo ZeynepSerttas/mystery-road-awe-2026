@@ -2,6 +2,7 @@ import { useState } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router";
 import { BookmarksProvider } from "./bookmarks/BookmarksContext";
 import DashboardPage from "./dashboard/DashboardPage";
+import EffectDemoPage from "./effect-demo/EffectDemoPage";
 import EvidencePage from "./evidence/EvidencePage";
 import { updateEvidence } from "./evidence/updateEvidence";
 import type { EvidenceChanges } from "./evidence/updateEvidence";
@@ -81,6 +82,9 @@ function App(props: AppProps) {
 
             {/* Throwaway page for Exercise 4 Demo 4, only reachable by typing #/key-demo */}
             <Route path="/key-demo" element={<KeyDemoPage />} />
+
+            {/* Throwaway page for Exercise 6 Demo 1-3, only reachable by typing #/effect-demo */}
+            <Route path="/effect-demo" element={<EffectDemoPage />} />
 
             {/* Everything that matches no route above */}
             <Route path="*" element={<NotFoundPage />} />

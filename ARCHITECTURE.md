@@ -66,3 +66,13 @@ For Exercise 7, in `BookmarksContext.tsx`:
   `setBookmarkIds((ids) => addBookmark(ids, message.id))`.
 - `addBookmark` and `removeBookmark` are safe to run twice, so a message that
   arrives twice does no harm.
+
+# Render, event handler or effect?
+
+- **Render:** everything I can calculate from props and state. Rendering twice
+  must give the same result and change nothing outside, e.g. filtering the
+  evidence list.
+- **Event handler:** things that happen because the user did something, e.g.
+  saving a bookmark on click.
+- **Effect:** keeping something outside of React in sync with what is on
+  screen, e.g. the document title, a key listener or loading data.

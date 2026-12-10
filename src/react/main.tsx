@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import LoadingOverlay from "./shell/LoadingOverlay";
@@ -16,7 +17,13 @@ async function start() {
 
   try {
     const data = await loadCaseData();
-    root.render(<App initialData={data} />);
+    // StrictMode renders everything twice in development, to find side effects
+    // in render and effects without cleanup. No effect in the real build.
+    root.render(
+      <StrictMode>
+        <App initialData={data} />
+      </StrictMode>,
+    );
   } catch (error) {
     console.error(error);
     root.render(
