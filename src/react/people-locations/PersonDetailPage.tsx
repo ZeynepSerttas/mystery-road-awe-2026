@@ -1,0 +1,51 @@
+import { Link, useParams } from "react-router";
+import Panel from "../components/Panel";
+import type { CaseData } from "../loadCaseData";
+import PersonCard from "./PersonCard";
+import { getEvidenceForPerson } from "./personEvidence";
+
+type PersonDetailPageProps = {
+  data: CaseData;
+};
+
+// One person, chosen by the URL: /team/people/nova-byte -> personId "nova-byte"
+function PersonDetailPage(props: PersonDetailPageProps) {
+  // personId is "string | undefined" for TypeScript. The URL can contain
+  // anything, so there may be no person with this id.
+  const { personId } = useParams();
+  const person = props.data.people.find((p) => p.id === personId);
+
+  if (!person) {
+    return (
+      <>
+        <p>There is no person with the id &ldquo;{personId}&rdquo;.</p>
+        <p>
+          <Link to="/team/people">Back to all people</Link>
+        </p>
+      </>
+    );
+  }
+
+  const evidence = getEvidenceForPerson(props.data.evidence, person);
+
+  return (
+    <>
+      <p>
+        <Link to="/team/people">Back to all people</Link>
+      </p>
+      <div className="people-grid">
+        <PersonCard person={person} evidenceCount={evidence.length} />
+        <Panel title="Related evidence">
+          {evidence.length === 0 && <p>No related evidence.</p>}
+          {evidence.map((item) => (
+            <div key={item.id} className="mini-list-item">
+              <strong>{item.id}</strong> &mdash; {item.title}
+            </div>
+          ))}
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+export default PersonDetailPage;

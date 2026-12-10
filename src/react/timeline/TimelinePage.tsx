@@ -54,6 +54,7 @@ function TimelinePage(props: TimelinePageProps) {
             key={event.id}
             event={event}
             locationNames={getLocationNames(event.locationIds, props.data.locations)}
+            people={props.data.people.filter((person) => event.personIds.includes(person.id))}
           />
         ))}
       </div>

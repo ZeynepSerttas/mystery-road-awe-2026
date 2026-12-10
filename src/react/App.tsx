@@ -5,6 +5,7 @@ import KeyDemoPage from "./key-demo/KeyDemoPage";
 import type { CaseData } from "./loadCaseData";
 import LocationsPage from "./people-locations/LocationsPage";
 import PeoplePage from "./people-locations/PeoplePage";
+import PersonDetailPage from "./people-locations/PersonDetailPage";
 import TeamLayout from "./people-locations/TeamLayout";
 import AppHeader from "./shell/AppHeader";
 import NotFoundPage from "./shell/NotFoundPage";
@@ -32,6 +33,7 @@ function App(props: AppProps) {
           <Route path="/team" element={<TeamLayout />}>
             <Route index element={<Navigate to="/team/people" replace />} />
             <Route path="people" element={<PeoplePage data={props.data} />} />
+            <Route path="people/:personId" element={<PersonDetailPage data={props.data} />} />
             <Route path="locations" element={<LocationsPage locations={props.data.locations} />} />
           </Route>
 

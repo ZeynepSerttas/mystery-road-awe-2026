@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import type { Person } from "../../types";
 
 type PersonCardProps = {
   person: Person;
   evidenceCount: number;
+  // Optional extra content at the bottom, e.g. a "View profile" link
+  children?: ReactNode;
 };
 
 function PersonCard(props: PersonCardProps) {
@@ -32,6 +35,7 @@ function PersonCard(props: PersonCardProps) {
       <p>
         {props.evidenceCount} related evidence {props.evidenceCount === 1 ? "item" : "items"}
       </p>
+      {props.children}
     </div>
   );
 }
