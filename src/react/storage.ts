@@ -58,7 +58,7 @@ export function saveNotes(notes: Notes): boolean {
   return writeJson(NOTES_KEY, notes);
 }
 
-export function saveBookmarks(bookmarkIds: string[]): boolean {
+export function saveBookmarks(bookmarkIds: readonly string[]): boolean {
   return writeJson(BOOKMARKS_KEY, bookmarkIds);
 }
 

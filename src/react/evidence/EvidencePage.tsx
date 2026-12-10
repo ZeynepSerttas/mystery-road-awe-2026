@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { addBookmark, removeBookmark } from "../bookmarks/bookmarks";
 import type { CaseData } from "../loadCaseData";
 import { loadNotes, saveBookmarks, saveNotes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
 import type { FilterField } from "./filterEvidence";
+import { updateEvidence } from "./updateEvidence";
+import type { EvidenceChanges } from "./updateEvidence";
 
 type EvidencePageProps = {
   data: CaseData;
 };
 
 function EvidencePage(props: EvidencePageProps) {
-  const [bookmarkIds, setBookmarkIds] = useState(props.data.bookmarks);
+  const [bookmarkIds, setBookmarkIds] = useState<readonly string[]>(props.data.bookmarks);
+  const [evidence, setEvidence] = useState(props.data.evidence);
   const [notes, setNotes] = useState(() => loadNotes());
 
   const [search, setSearch] = useState("");
@@ -26,11 +30,11 @@ function EvidencePage(props: EvidencePageProps) {
   const navigate = useNavigate();
   // /evidence -> undefined, /evidence/E04 -> "E04", then the details are open
   const { evidenceId } = useParams();
-  const openItem = props.data.evidence.find((item) => item.id === evidenceId);
+  const openItem = evidence.find((item) => item.id === evidenceId);
 
   // Every type once, for the type dropdown
   const types: string[] = [];
-  for (const item of props.data.evidence) {
+  for (const item of evidence) {
     const itemType = item.type.toLowerCase();
     if (!types.includes(itemType)) {
       types.push(itemType);
@@ -58,12 +62,16 @@ function EvidencePage(props: EvidencePageProps) {
   }
 
   function handleToggleBookmark(id: string) {
-    let newIds = [...bookmarkIds, id];
-    if (bookmarkIds.includes(id)) {
-      newIds = bookmarkIds.filter((bookmarkId) => bookmarkId !== id);
-    }
+    const newIds = bookmarkIds.includes(id)
+      ? removeBookmark(bookmarkIds, id)
+      : addBookmark(bookmarkIds, id);
     setBookmarkIds(newIds);
     saveBookmarks(newIds);
+  }
+
+  // Not saved anywhere, a reload brings back the original values (like vanilla)
+  function handleChangeEvidence(id: string, changes: EvidenceChanges) {
+    setEvidence(updateEvidence(evidence, id, changes));
   }
 
   function handleSaveNote(id: string, text: string) {
@@ -93,7 +101,7 @@ function EvidencePage(props: EvidencePageProps) {
       )}
 
       <div className="evidence-grid">
-        {props.data.evidence.map((item) => (
+        {evidence.map((item) => (
           <EvidenceCard
             key={item.id}
             item={item}
@@ -110,6 +118,7 @@ function EvidencePage(props: EvidencePageProps) {
           people={props.data.people}
           locations={props.data.locations}
           note={notes[openItem.id] || ""}
+          onChange={(changes) => handleChangeEvidence(openItem.id, changes)}
           onSaveNote={(text) => handleSaveNote(openItem.id, text)}
         />
       )}

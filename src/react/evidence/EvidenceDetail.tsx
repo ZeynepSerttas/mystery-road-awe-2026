@@ -3,12 +3,14 @@ import type { Evidence, Location, Person } from "../../types";
 import { formatDate } from "../../utils/format";
 import { evidenceMentionsPerson, getLocationNames } from "../lookups";
 import NoteEditor from "./NoteEditor";
+import type { EvidenceChanges } from "./updateEvidence";
 
 type EvidenceDetailProps = {
   item: Evidence;
   people: Person[];
   locations: Location[];
   note: string;
+  onChange: (changes: EvidenceChanges) => void;
   onSaveNote: (text: string) => void;
 };
 
@@ -57,6 +59,32 @@ function EvidenceDetail(props: EvidenceDetailProps) {
               {tag}
             </span>
           ))}
+        </div>
+
+        {/* toLowerCase because the data mixes "Reviewed" and "reviewed" */}
+        <div className="detail-field">
+          <strong>Review status</strong>
+          <select
+            aria-label="Review status"
+            value={item.status.toLowerCase()}
+            onChange={(event) => props.onChange({ status: event.target.value })}
+          >
+            <option value="unreviewed">Unreviewed</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="flagged">Flagged</option>
+          </select>
+        </div>
+        <div className="detail-field">
+          <strong>Relevance</strong>
+          <select
+            aria-label="Relevance"
+            value={item.relevance.toLowerCase()}
+            onChange={(event) => props.onChange({ relevance: event.target.value })}
+          >
+            <option value="unknown">Unknown</option>
+            <option value="relevant">Relevant</option>
+            <option value="irrelevant">Irrelevant</option>
+          </select>
         </div>
 
         {/* The key gives every evidence item its own editor with its own text */}
