@@ -19,10 +19,15 @@ src/react/
   effect-demo/
   race-demo/
 
-server/                 read-only backend, only for local development
+server/                 backend, only for local development
   caseData.js           loads the JSON files, checks evidence ids
   app.js                the REST endpoints (Express)
-  index.js              starts the HTTP server
+  socket.ts             the WebSocket server, reads incoming messages
+  session.ts            connected tabs, names and shared bookmarks, broadcast
+  index.js              starts everything on port 3001
+
+shared/
+  protocol.ts           message types for browser and server
 ```
 
 **Rule for shared vs. feature-local:** a component starts in the folder of the
@@ -62,18 +67,10 @@ callback only went through three components (`App`, `EvidencePage`,
 for that reason.
 
 Context is still worth it for the bookmarks: they are used on three pages, and
-in Exercise 7 they come from a server. Pages only call `useBookmarks()` and get
-`bookmarkIds` and `toggleBookmark(id)`. They do not know where the data comes
-from, so only `BookmarksContext.tsx` has to change.
-
-For Exercise 7, in `BookmarksContext.tsx`:
-
-- `toggleBookmark` sends "add" or "remove" to the server instead of saving to
-  localStorage.
-- A message from the server goes through the same functions, e.g.
-  `setBookmarkIds((ids) => addBookmark(ids, message.id))`.
-- `addBookmark` and `removeBookmark` are safe to run twice, so a message that
-  arrives twice does no harm.
+since Exercise 7 they come from a server. Pages only call `useBookmarks()` and
+get `bookmarkIds` and `toggleBookmark(id)`. They do not know where the data
+comes from, so the switch from localStorage to the WebSocket only changed
+`BookmarksContext.tsx`.
 
 # Render, event handler or effect?
 
@@ -157,3 +154,24 @@ the spinner every time.
 We use both. The case data never changes while the app runs, so asking once with
 `fetch()` is enough. The bookmarks can change at any moment in another tab, so the
 server must be able to tell us without being asked.
+
+# Why bookmarks are easy to share
+
+Bookmarks are a **set**: every evidence id is either in it or not. There is
+nothing in between, so there is nothing to merge.
+
+- **Different items:** A stars E03 and B stars E07. The result is `{E03, E07}`,
+  no matter which message arrives first.
+- **The server has the only real set** (`server/session.ts`). After every
+  toggle it sends the complete list to all tabs.
+- **The browser only shows the last list it got.** `bookmarkIds` is set in one
+  place, `handleMessage` in `BookmarksContext.tsx`. Every star, the Workspace
+  list and the number on the dashboard are calculated from it.
+
+You can see the last point by clicking a star: the click alone changes nothing,
+the star only turns yellow when the server has answered.
+
+**The one case that does not work well:** a toggle means "change it", not "put
+it in". If A and B click the same empty star at the same moment, the first click
+adds the bookmark and the second removes it again. Both wanted it, and it is
+gone. But both tabs still show the same thing.
