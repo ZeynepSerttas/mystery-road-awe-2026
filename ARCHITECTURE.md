@@ -144,3 +144,16 @@ the spinner every time.
 - `server/caseData.js` does not depend on Express. The WebSocket server can
   import `isKnownEvidenceId(id)` to check the ids in messages.
 - `vite.config.js` already passes on `/ws` to the backend (`ws: true`).
+
+# fetch() or WebSocket?
+
+| | `fetch()`, e.g. `GET /api/evidence` | WebSocket, e.g. the shared bookmarks |
+|---|---|---|
+| Who can send data? | The browser asks, the server only answers. | Both sides, at any time. |
+| How long does the connection live? | One request and one answer, then it is over. | Open until one side closes it (tab closed, server stopped, network gone). |
+| How does the client learn about a change on the server? | Not at all, until it asks again. | The server sends a message as soon as it happens. |
+| What happens after an error? | Ask again ("Try again" button). | Connect again and ask for the current state. |
+
+We use both. The case data never changes while the app runs, so asking once with
+`fetch()` is enough. The bookmarks can change at any moment in another tab, so the
+server must be able to tell us without being asked.
