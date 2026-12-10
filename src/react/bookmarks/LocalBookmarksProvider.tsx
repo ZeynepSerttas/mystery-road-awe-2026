@@ -25,7 +25,9 @@ function LocalBookmarksProvider(props: LocalBookmarksProviderProps) {
   }
 
   return (
-    <BookmarksContext value={{ bookmarkIds, toggleBookmark, status: "local" }}>
+    <BookmarksContext
+      value={{ bookmarkIds, toggleBookmark, status: "local", myName: "", names: [] }}
+    >
       {props.children}
     </BookmarksContext>
   );

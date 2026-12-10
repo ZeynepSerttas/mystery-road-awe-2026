@@ -11,6 +11,9 @@ type Bookmarks = {
   bookmarkIds: readonly string[];
   toggleBookmark: (id: string) => void;
   status: ConnectionStatus;
+  // My own display name and the names of everybody who is connected
+  myName: string;
+  names: string[];
 };
 
 export const BookmarksContext = createContext<Bookmarks | null>(null);
@@ -27,6 +30,8 @@ type BookmarksProviderProps = {
 export function BookmarksProvider(props: BookmarksProviderProps) {
   const [bookmarkIds, setBookmarkIds] = useState(() => loadBookmarks());
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
+  const [myName, setMyName] = useState("");
+  const [names, setNames] = useState<string[]>([]);
 
   // An effect, because the connection is something outside of React
   useEffect(() => {
@@ -41,6 +46,9 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
 
     socket.onmessage = (event) => {
       console.log("message", event.data);
+      const message = JSON.parse(event.data);
+      if (message.type === "welcome") setMyName(message.name);
+      if (message.type === "presence-updated") setNames(message.names);
     };
 
     // Says nothing about the reason. onclose always comes right after it.
@@ -73,7 +81,7 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
   }
 
   return (
-    <BookmarksContext value={{ bookmarkIds, toggleBookmark, status }}>
+    <BookmarksContext value={{ bookmarkIds, toggleBookmark, status, myName, names }}>
       {props.children}
     </BookmarksContext>
   );

@@ -907,3 +907,19 @@ a.tab-btn {
 .connection-disconnected {
   background: #e5604d;
 }
+
+.presence-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presence-list li {
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: #eef1f6;
+  font-size: 0.85rem;
+}

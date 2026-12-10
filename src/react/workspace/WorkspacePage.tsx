@@ -5,6 +5,7 @@ import type { Notes } from "../storage";
 import BookmarkList from "./BookmarkList";
 import HypothesisForm from "./HypothesisForm";
 import NotesList from "./NotesList";
+import PresencePanel from "./PresencePanel";
 
 type WorkspacePageProps = {
   notes: Notes;
@@ -29,6 +30,8 @@ function WorkspacePage(props: WorkspacePageProps) {
   return (
     <section className="view active">
       <h2>Investigator Workspace</h2>
+
+      <PresencePanel />
 
       <div className="workspace-grid">
         <div className="workspace-col">
