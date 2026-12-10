@@ -34,6 +34,8 @@ export class WorkspaceSession {
     } else {
       this.bookmarks.add(evidenceId);
     }
+    // Everybody gets the complete list, also the tab that clicked
+    this.broadcast({ type: "bookmarks-updated", bookmarks: [...this.bookmarks] });
   }
 
   private broadcastNames() {

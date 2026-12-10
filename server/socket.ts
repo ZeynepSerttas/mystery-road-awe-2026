@@ -24,7 +24,6 @@ export function startWebSocketServer(server: Server) {
           break;
         case "toggle-bookmark":
           session.toggleBookmark(message.evidenceId);
-          session.sendState(socket);
           break;
       }
     });
