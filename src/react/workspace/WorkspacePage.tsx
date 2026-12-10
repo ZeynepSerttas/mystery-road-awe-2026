@@ -1,5 +1,5 @@
 import type { CaseData } from "../loadCaseData";
-import { loadNotes } from "../storage";
+import type { Notes } from "../storage";
 import BookmarkList from "./BookmarkList";
 import HypothesisForm from "./HypothesisForm";
 import NotesList from "./NotesList";
@@ -7,6 +7,7 @@ import NotesList from "./NotesList";
 type WorkspacePageProps = {
   data: CaseData;
   bookmarkIds: readonly string[];
+  notes: Notes;
 };
 
 function WorkspacePage(props: WorkspacePageProps) {
@@ -24,7 +25,7 @@ function WorkspacePage(props: WorkspacePageProps) {
         <div className="workspace-col">
           <h3>Personal Notes</h3>
           <p className="hint-text">Notes are written in the details of an evidence item.</p>
-          <NotesList evidence={props.data.evidence} notes={loadNotes()} />
+          <NotesList evidence={props.data.evidence} notes={props.notes} />
         </div>
       </div>
 

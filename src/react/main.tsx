@@ -16,7 +16,7 @@ async function start() {
 
   try {
     const data = await loadCaseData();
-    root.render(<App data={data} />);
+    root.render(<App initialData={data} />);
   } catch (error) {
     console.error(error);
     root.render(

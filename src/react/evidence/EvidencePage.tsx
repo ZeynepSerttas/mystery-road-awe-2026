@@ -1,24 +1,25 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { CaseData } from "../loadCaseData";
-import { loadNotes, saveNotes } from "../storage";
+import type { Notes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
 import { filterAndSortEvidence } from "./filterEvidence";
 import type { FilterField } from "./filterEvidence";
-import { updateEvidence } from "./updateEvidence";
 import type { EvidenceChanges } from "./updateEvidence";
 
 type EvidencePageProps = {
   data: CaseData;
   bookmarkIds: readonly string[];
+  notes: Notes;
   onToggleBookmark: (id: string) => void;
+  onChangeEvidence: (id: string, changes: EvidenceChanges) => void;
+  onSaveNote: (id: string, text: string) => void;
 };
 
 function EvidencePage(props: EvidencePageProps) {
-  const [evidence, setEvidence] = useState(props.data.evidence);
-  const [notes, setNotes] = useState(() => loadNotes());
+  const evidence = props.data.evidence;
 
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
@@ -66,17 +67,6 @@ function EvidencePage(props: EvidencePageProps) {
     setRelevance("");
   }
 
-  // Not saved anywhere, a reload brings back the original values (like vanilla)
-  function handleChangeEvidence(id: string, changes: EvidenceChanges) {
-    setEvidence(updateEvidence(evidence, id, changes));
-  }
-
-  function handleSaveNote(id: string, text: string) {
-    const newNotes = { ...notes, [id]: text };
-    setNotes(newNotes);
-    saveNotes(newNotes);
-  }
-
   return (
     <section className="view active">
       <h2>Evidence Catalogue</h2>
@@ -115,9 +105,9 @@ function EvidencePage(props: EvidencePageProps) {
           item={openItem}
           people={props.data.people}
           locations={props.data.locations}
-          note={notes[openItem.id] || ""}
-          onChange={(changes) => handleChangeEvidence(openItem.id, changes)}
-          onSaveNote={(text) => handleSaveNote(openItem.id, text)}
+          note={props.notes[openItem.id] || ""}
+          onChange={(changes) => props.onChangeEvidence(openItem.id, changes)}
+          onSaveNote={(text) => props.onSaveNote(openItem.id, text)}
         />
       )}
     </section>
