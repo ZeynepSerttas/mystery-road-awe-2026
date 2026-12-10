@@ -517,6 +517,11 @@ a.btn {
   color: #c8ccd6;
 }
 
+.bookmark-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .bookmark-btn .bookmark-icon {
   /* Keeps clicks landing on the button itself (which carries the
      data-action/data-id used by the delegated click handler) instead of

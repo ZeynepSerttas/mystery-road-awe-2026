@@ -7,8 +7,10 @@ type BookmarkButtonProps = {
 };
 
 function BookmarkButton(props: BookmarkButtonProps) {
-  const { bookmarkIds, toggleBookmark } = useBookmarks();
+  const { bookmarkIds, toggleBookmark, status } = useBookmarks();
   const isBookmarked = bookmarkIds.includes(props.evidenceId);
+  // Without the server a click would be lost, so better not allow it
+  const isOffline = status !== "live" && status !== "local";
 
   function handleClick(event: MouseEvent) {
     // The button is inside a clickable card. Without this, the click would
@@ -22,6 +24,8 @@ function BookmarkButton(props: BookmarkButtonProps) {
       type="button"
       className={isBookmarked ? "bookmark-btn active" : "bookmark-btn"}
       aria-label={"Toggle bookmark for " + props.evidenceTitle}
+      disabled={isOffline}
+      title={isOffline ? "Not connected, bookmarks cannot be changed right now" : undefined}
       onClick={handleClick}
     >
       {isBookmarked ? "★" : "☆"}

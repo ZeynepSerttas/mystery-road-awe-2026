@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import type { ClientMessage, ServerMessage } from "../../../shared/protocol";
 
 // "local" = there is no server (GitHub Pages)
-export type ConnectionStatus = "connecting" | "live" | "disconnected" | "local";
+export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "disconnected" | "local";
 
 // All that the rest of the app knows about bookmarks and the connection
 type Bookmarks = {
   bookmarkIds: readonly string[];
   toggleBookmark: (id: string) => void;
   status: ConnectionStatus;
+  reconnect: () => void;
   // My own display name and the names of everybody who is connected
   myName: string;
   names: string[];
@@ -19,6 +20,9 @@ export const BookmarksContext = createContext<Bookmarks | null>(null);
 
 // The same address as the page itself. Vite passes /ws on to the backend.
 const SOCKET_URL = "ws://" + location.host + "/ws";
+
+// Milliseconds between a lost connection and the automatic new try
+const RECONNECT_DELAY = 3000;
 
 type BookmarksProviderProps = {
   children: ReactNode;
@@ -32,6 +36,8 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [myName, setMyName] = useState("");
   const [names, setNames] = useState<string[]>([]);
+  // Goes up with every click on "Connect again", so the effect runs again
+  const [attempt, setAttempt] = useState(0);
   // The open connection, so that toggleBookmark can use it too. A ref and not
   // state, because it is never shown on screen.
   const socketRef = useRef<WebSocket | null>(null);
@@ -39,37 +45,62 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
   // An effect, because the connection is something outside of React
   useEffect(() => {
     let cleanedUp = false;
-    const socket = new WebSocket(SOCKET_URL);
-    socketRef.current = socket;
+    let alreadyRetried = false;
+    let retryTimer = 0;
 
-    socket.onopen = () => {
-      console.log("open");
-      setStatus("live");
-      send(socket, { type: "request-state" });
-    };
+    function connect() {
+      const socket = new WebSocket(SOCKET_URL);
+      socketRef.current = socket;
 
-    socket.onmessage = (event) => {
-      console.log("message", event.data);
-      handleMessage(JSON.parse(event.data));
-    };
+      socket.onopen = () => {
+        console.log("open");
+        alreadyRetried = false;
+        setStatus("live");
+        // Always ask, because we may have missed changes while disconnected
+        send(socket, { type: "request-state" });
+      };
 
-    // Says nothing about the reason. onclose always comes right after it.
-    socket.onerror = () => {
-      console.log("error");
-    };
+      socket.onmessage = (event) => {
+        console.log("message", event.data);
+        handleMessage(JSON.parse(event.data));
+      };
 
-    socket.onclose = (event) => {
-      console.log("close", event.code);
-      // We closed it ourselves, so nothing is wrong
-      if (cleanedUp) return;
-      setStatus("disconnected");
-    };
+      // Says nothing about the reason. onclose always comes right after it.
+      socket.onerror = () => {
+        console.log("error");
+      };
+
+      // Also runs if the connection could not be opened at all
+      socket.onclose = (event) => {
+        console.log("close", event.code);
+        // We closed it ourselves, so nothing is wrong
+        if (cleanedUp) return;
+
+        if (alreadyRetried) {
+          setStatus("disconnected");
+          return;
+        }
+        // One automatic try after a short break
+        alreadyRetried = true;
+        setStatus("reconnecting");
+        retryTimer = window.setTimeout(connect, RECONNECT_DELAY);
+      };
+    }
+
+    connect();
 
     return () => {
       cleanedUp = true;
-      socket.close();
+      window.clearTimeout(retryTimer);
+      socketRef.current?.close();
     };
-  }, []);
+  }, [attempt]);
+
+  // For the "Connect again" button, when the automatic try did not work
+  function reconnect() {
+    setStatus("connecting");
+    setAttempt(attempt + 1);
+  }
 
   // Every message type has its own case. Inside a case, TypeScript knows
   // exactly which fields the message has.
@@ -93,6 +124,7 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
   }
 
   // Only tells the server. The star changes when the new list comes back.
+  // Without a connection a click does nothing (the stars are disabled then).
   function toggleBookmark(id: string) {
     const socket = socketRef.current;
     if (!socket || status !== "live") return;
@@ -100,7 +132,7 @@ export function BookmarksProvider(props: BookmarksProviderProps) {
   }
 
   return (
-    <BookmarksContext value={{ bookmarkIds, toggleBookmark, status, myName, names }}>
+    <BookmarksContext value={{ bookmarkIds, toggleBookmark, status, reconnect, myName, names }}>
       {props.children}
     </BookmarksContext>
   );
