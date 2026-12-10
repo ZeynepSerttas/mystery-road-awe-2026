@@ -1,5 +1,6 @@
 import type { TimelineEvent } from "../../types";
 import { certaintyBadgeClass, formatDate } from "../../utils/format";
+import Badge from "../components/Badge";
 
 type TimelineEventItemProps = {
   event: TimelineEvent;
@@ -14,9 +15,7 @@ function TimelineEventItem(props: TimelineEventItemProps) {
     <div className={"timeline-event certainty-" + event.certainty}>
       <div className="timeline-time">
         {formatDate(event.time)} &middot;{" "}
-        <span className={"badge badge-" + certaintyBadgeClass(event.certainty)}>
-          {event.certainty}
-        </span>
+        <Badge variant={certaintyBadgeClass(event.certainty)}>{event.certainty}</Badge>
       </div>
       <h3>{event.title}</h3>
       <p>{event.description}</p>
