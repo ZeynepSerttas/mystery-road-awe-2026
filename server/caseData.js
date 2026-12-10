@@ -1,5 +1,5 @@
 // Loads the case data once when the server starts and keeps it in memory.
-// Own file without Express, so the WebSocket server in Exercise 7 can import
+// Own file without Express, so the WebSocket server can import
 // the same data.
 
 import { readFileSync } from "node:fs";
@@ -22,7 +22,7 @@ export const caseData = {
 
 const evidenceIds = new Set(caseData.evidence.map((item) => item.id));
 
-// For Exercise 7: is this id from a message really one of our evidence items?
+// Is this id from a WebSocket message really one of our evidence items?
 export function isKnownEvidenceId(id) {
   return evidenceIds.has(id);
 }

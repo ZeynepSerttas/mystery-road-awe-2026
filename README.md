@@ -17,7 +17,7 @@ during the course will be to analyse, maintain, refactor, migrate, and extend it
 ## Running the application
 
 You need Node.js 22.22 or newer. The app has two parts that run at the same time, each in its own
-terminal: the **backend** (port 3001, serves the case data) and the **frontend** (port 5173).
+terminal: the **backend** (port 3001, serves the case data and shares the bookmarks) and the **frontend** (port 5173).
 
 **1. Install everything** (only the first time, or after pulling changes):
 
@@ -45,7 +45,7 @@ The old vanilla version is still at <http://localhost:5173/>. To stop a terminal
 
 ### Backend (development only)
 
-The backend is a small read-only Express server in `server/`. It runs **only locally** and is not
+The backend is a small Express server in `server/`. Its REST API is read-only. It runs **only locally** and is not
 part of the GitHub Pages deployment. There, the app reads the same data from static JSON files.
 
 | URL | Data |
@@ -72,6 +72,14 @@ adding the option to the page address:
 The Vite dev server passes all `/api`
 requests on to the backend, so the browser only talks to one address and CORS is not needed.
 
+### Live bookmarks (WebSocket)
+
+The same backend also runs a WebSocket server at `/ws`. Open the app in two browser tabs: a
+bookmark set in one tab appears in the other one without reloading, and the Workspace shows who is
+connected. The bookmarks are only kept in memory, so they are gone after a restart of the backend.
+
+On GitHub Pages there is no backend, so bookmarks are saved in the browser there and not shared.
+
 ## Features
 
 - **Dashboard** — case summary and key statistics calculated from the loaded case data.
@@ -80,8 +88,8 @@ requests on to the backend, so the browser only talks to one address and CORS is
 - **People & Locations** — profile cards for the investigation team and the six key locations.
 - **Timeline** — chronological view of case events with filtering and links to related evidence.
 - **Investigator workspace** — bookmarked evidence, personal notes, and a hypothesis draft form.
-  Workspace data is saved to your browser's local storage and will still be there when you reload
-  the page.
+  Notes and the hypothesis are saved to your browser's local storage and will still be there when
+  you reload the page. Bookmarks are shared live between all open tabs.
 
 ## Browser requirements
 

@@ -14,7 +14,7 @@ export default defineConfig(({ command }) => ({
   server: {
     proxy: {
       "/api": "http://localhost:3001",
-      // For Exercise 7, ws: true passes on WebSocket connections
+      // ws: true passes on WebSocket connections
       "/ws": { target: "ws://localhost:3001", ws: true },
     },
   },

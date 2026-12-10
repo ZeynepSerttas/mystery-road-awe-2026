@@ -135,14 +135,6 @@ backend was not started.
 loaded. Now every page loads again on each visit, so with a slow server you see
 the spinner every time.
 
-# Prepared for Exercise 7 (WebSockets)
-
-- `server/index.js` creates the HTTP server itself, so a WebSocket server can
-  use the same port.
-- `server/caseData.js` does not depend on Express. The WebSocket server can
-  import `isKnownEvidenceId(id)` to check the ids in messages.
-- `vite.config.js` already passes on `/ws` to the backend (`ws: true`).
-
 # fetch() or WebSocket?
 
 | | `fetch()`, e.g. `GET /api/evidence` | WebSocket, e.g. the shared bookmarks |
@@ -203,3 +195,47 @@ socket.onopen = () => {
 
 The first three are rejected, the last one works: E04 gets a star in all tabs.
 So the server is still running.
+
+# Data flow of one bookmark change
+
+```
+Tab A: click on a star              BookmarkButton -> toggleBookmark("E04")
+        |   {"type":"toggle-bookmark","evidenceId":"E04"}
+        v
+WebSocket message to the server     through the Vite proxy, /ws
+        |
+        v
+Is the message valid?               server/readMessage.ts
+        |   no: ignored, the flow ends here
+        |   yes
+        v
+Change the set in memory            server/session.ts, toggleBookmark
+        |
+        v
+Broadcast to all tabs               {"type":"bookmarks-updated","bookmarks":["E04"]}
+        |                                   |
+        v                                   v
+Tab A: setBookmarkIds               Tab B: setBookmarkIds
+        |                                   |
+        v                                   v
+star is yellow                      star is yellow
+```
+
+# Limitations
+
+- **Memory only:** a restart of the server deletes all bookmarks.
+- **No sign-in:** everybody who can reach the server can change every bookmark.
+  The random name is only a label, and a new one after every reconnect.
+- **One session for all:** there are no separate rooms or teams.
+- **Toggle conflicts:** two clicks on the same star at the same moment cancel
+  each other out.
+- **No work offline:** without a connection the stars are disabled.
+- **Only one automatic reconnect**, after that there is a button.
+- **No heartbeat:** if a laptop suddenly loses its power, its name can stay in
+  the list for a while.
+- **Only one server:** two servers would each have their own bookmarks and not
+  know about each other.
+- **Only the bookmarks are shared.** Notes, hypothesis and review status stay
+  in each browser.
+- **Not on GitHub Pages:** only files are hosted there, no server. The bookmarks
+  are saved in the browser there (`LocalBookmarksProvider.tsx`), like before.
