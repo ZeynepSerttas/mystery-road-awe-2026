@@ -1,0 +1,39 @@
+# React folder structure
+
+```
+src/react/
+  main.tsx, App.tsx     entry point and all routes
+  loadCaseData.ts       loads the case data once at the start
+  shell/                frame of the app: header, nav, loading, not found
+  components/           shared: Panel, Badge
+  dashboard/            one folder per view (feature)
+  people-locations/
+  timeline/
+  evidence/             not migrated yet (Exercise 5)
+  workspace/            not migrated yet (Exercise 5)
+  key-demo/             throwaway page for Exercise 4 Demo 4
+```
+
+**Rule for shared vs. feature-local:** a component starts in the folder of the
+view that uses it. It only moves to `components/` when a second feature uses it
+and it knows nothing about either of them.
+
+- Shared: `Badge`, used by the dashboard and the timeline. It only knows colours.
+- Feature-local: `TimelineFilters`, only the timeline needs it.
+
+# Presentational vs. feature components
+
+**Rule:** if it works with the whole case data or the URL, or decides what is
+shown, it is a feature component. If it only draws what it gets as props, it is
+presentational.
+
+| Feature | Presentational |
+|---|---|
+| `App` (which page for which URL) | `Panel`, `Badge`, `LoadingOverlay` |
+| `DashboardPage` (counts the reviewed evidence) | `StatCard`, `CaseSummaryCard`, `ReviewProgress` |
+| `PeoplePage`, `PersonDetailPage` (pick the person, find their evidence) | `PersonCard`, `LocationCard`, `LocationsPage` |
+| `TimelinePage` (picks the events, builds the filter options) | `TimelineFilters`, `TimelineEventItem` |
+| `TeamLayout`, `MainNav` (the active link depends on the URL) | `AppHeader`, `NotFoundPage`, `EvidencePage`, `WorkspacePage` |
+
+Borderline: `RecentEvidenceList` and `RecentTimelineList` mostly draw, but they
+also pick the last 5 items themselves.
