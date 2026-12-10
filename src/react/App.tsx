@@ -1,44 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router";
 import { BookmarksProvider } from "./bookmarks/BookmarksContext";
 import DashboardPage from "./dashboard/DashboardPage";
 import EffectDemoPage from "./effect-demo/EffectDemoPage";
 import EvidencePage from "./evidence/EvidencePage";
-import { updateEvidence } from "./evidence/updateEvidence";
-import type { EvidenceChanges } from "./evidence/updateEvidence";
+import { applyEvidenceChanges } from "./evidence/updateEvidence";
+import type { AllEvidenceChanges, EvidenceChanges } from "./evidence/updateEvidence";
 import KeyDemoPage from "./key-demo/KeyDemoPage";
+import { loadCaseData } from "./loadCaseData";
 import type { CaseData } from "./loadCaseData";
 import LocationsPage from "./people-locations/LocationsPage";
 import PeoplePage from "./people-locations/PeoplePage";
 import PersonDetailPage from "./people-locations/PersonDetailPage";
 import TeamLayout from "./people-locations/TeamLayout";
 import AppHeader from "./shell/AppHeader";
+import LoadingOverlay from "./shell/LoadingOverlay";
 import NotFoundPage from "./shell/NotFoundPage";
 import { loadNotes, saveNotes } from "./storage";
 import TimelinePage from "./timeline/TimelinePage";
 import WorkspacePage from "./workspace/WorkspacePage";
 
-type AppProps = {
-  // What was in the JSON files at the start
-  initialData: CaseData;
-};
-
 // HashRouter keeps the route behind a #, e.g. /react/#/team/people.
 // GitHub Pages only serves real files, so a normal path like
 // /react/team/people would be a 404 there when the page is reloaded.
-function App(props: AppProps) {
+function App() {
+  // null means: not loaded yet
+  const [serverData, setServerData] = useState<CaseData | null>(null);
+
+  // Loading is an effect, because the server is outside of React.
+  // [] means: only once, when App appears on the page.
+  useEffect(() => {
+    loadCaseData().then((data) => setServerData(data));
+  }, []);
+
   // These live here because several pages need them (dashboard, evidence,
   // workspace) and App is the closest component above them.
   // The bookmarks are in BookmarksProvider.
-  const [evidence, setEvidence] = useState(props.initialData.evidence);
+  const [evidenceChanges, setEvidenceChanges] = useState<AllEvidenceChanges>({});
   const [notes, setNotes] = useState(() => loadNotes());
-
-  // The case data with the current evidence (review status and relevance can change)
-  const data: CaseData = { ...props.initialData, evidence: evidence };
 
   // Not saved anywhere, a reload brings back the original values (like vanilla)
   function handleChangeEvidence(id: string, changes: EvidenceChanges) {
-    setEvidence(updateEvidence(evidence, id, changes));
+    setEvidenceChanges({ ...evidenceChanges, [id]: { ...evidenceChanges[id], ...changes } });
   }
 
   function handleSaveNote(id: string, text: string) {
@@ -48,6 +51,16 @@ function App(props: AppProps) {
     setNotes(newNotes);
     saveNotes(newNotes);
   }
+
+  if (!serverData) {
+    return <LoadingOverlay message="Loading case file…" />;
+  }
+
+  // The data from the server with the changes of the user on top
+  const data: CaseData = {
+    ...serverData,
+    evidence: applyEvidenceChanges(serverData.evidence, evidenceChanges),
+  };
 
   return (
     <BookmarksProvider>

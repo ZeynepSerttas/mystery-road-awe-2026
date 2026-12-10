@@ -1,6 +1,4 @@
-// Loads everything the React app needs before it starts.
-// This is the only place that knows WHERE the data comes from. When the
-// JSON files get replaced by a backend later, only this file has to change.
+// Loads the case data. This is the only place that knows where it comes from.
 
 import type { CaseInfo, Evidence, Location, Person, TimelineEvent } from "../types";
 
@@ -12,29 +10,40 @@ export type CaseData = {
   timeline: TimelineEvent[];
 };
 
-async function fetchJson(fileName: string): Promise<unknown> {
-  // BASE_URL so this also works under /mystery-road-awe-2026/ on GitHub Pages
-  const response = await fetch(import.meta.env.BASE_URL + "data/" + fileName);
+// In development everything comes from the backend (npm run server). GitHub
+// Pages has no backend, so the deployed app reads the static files instead.
+function getUrl(name: string): string {
+  if (import.meta.env.DEV) {
+    return "/api/" + name;
+  }
+  return import.meta.env.BASE_URL + "data/" + name + ".json";
+}
+
+async function fetchJson(name: string): Promise<unknown> {
+  const response = await fetch(getUrl(name));
   if (!response.ok) {
-    throw new Error("Could not load " + fileName);
+    throw new Error("Could not load " + name + " (error " + response.status + ")");
   }
   return response.json();
 }
 
 export async function loadCaseData(): Promise<CaseData> {
-  // The "as" casts trust that the JSON files have the shapes from types.ts.
-  // Nothing checks this at runtime.
-  const caseInfo = (await fetchJson("case.json")) as CaseInfo;
-  const evidence = (await fetchJson("evidence.json")) as Evidence[];
-  const people = (await fetchJson("people.json")) as Person[];
-  const locations = (await fetchJson("locations.json")) as Location[];
-  const timeline = (await fetchJson("timeline.json")) as TimelineEvent[];
+  // All five at the same time, waits until the last one is there
+  const [caseInfo, evidence, people, locations, timeline] = await Promise.all([
+    fetchJson("case"),
+    fetchJson("evidence"),
+    fetchJson("people"),
+    fetchJson("locations"),
+    fetchJson("timeline"),
+  ]);
 
+  // The "as" casts trust that the data has the shapes from types.ts.
+  // Nothing checks this at runtime.
   return {
-    caseInfo: caseInfo,
-    evidence: evidence,
-    people: people,
-    locations: locations,
-    timeline: timeline,
+    caseInfo: caseInfo as CaseInfo,
+    evidence: evidence as Evidence[],
+    people: people as Person[],
+    locations: locations as Location[],
+    timeline: timeline as TimelineEvent[],
   };
 }
