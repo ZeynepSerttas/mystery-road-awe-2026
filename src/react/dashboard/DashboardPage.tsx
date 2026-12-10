@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { useBookmarks } from "../bookmarks/BookmarksContext";
 import type { CaseData } from "../loadCaseData";
 import CaseSummaryCard from "./CaseSummaryCard";
 import StatCard from "./StatCard";
@@ -8,10 +9,11 @@ import RecentTimelineList from "./RecentTimelineList";
 
 type DashboardPageProps = {
   data: CaseData;
-  bookmarkCount: number;
 };
 
 function DashboardPage(props: DashboardPageProps) {
+  const { bookmarkIds } = useBookmarks();
+
   // Counted fresh on every render, not stored anywhere
   let reviewedCount = 0;
   for (const item of props.data.evidence) {
@@ -80,7 +82,7 @@ function DashboardPage(props: DashboardPageProps) {
         <StatCard value={props.data.evidence.length} label="Evidence items" />
         <StatCard value={props.data.people.length} label="People" />
         <StatCard value={props.data.locations.length} label="Locations" />
-        <StatCard value={props.bookmarkCount} label="Bookmarked" />
+        <StatCard value={bookmarkIds.length} label="Bookmarked" />
         <StatCard value={reviewedCount} label="Reviewed" />
       </div>
 

@@ -10,9 +10,7 @@ import type { EvidenceChanges } from "./updateEvidence";
 
 type EvidencePageProps = {
   data: CaseData;
-  bookmarkIds: readonly string[];
   notes: Notes;
-  onToggleBookmark: (id: string) => void;
   onChangeEvidence: (id: string, changes: EvidenceChanges) => void;
   onSaveNote: (id: string, text: string) => void;
 };
@@ -61,13 +59,7 @@ function EvidencePage(props: EvidencePageProps) {
       <div className="evidence-grid">
         {visibleEvidence.length === 0 && <p>No evidence matches the current filters.</p>}
         {visibleEvidence.map((item) => (
-          <EvidenceCard
-            key={item.id}
-            item={item}
-            isBookmarked={props.bookmarkIds.includes(item.id)}
-            onToggleBookmark={() => props.onToggleBookmark(item.id)}
-            onOpen={() => navigate("/evidence/" + item.id)}
-          />
+          <EvidenceCard key={item.id} item={item} onOpen={() => navigate("/evidence/" + item.id)} />
         ))}
       </div>
 

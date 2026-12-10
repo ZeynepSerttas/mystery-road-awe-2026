@@ -6,8 +6,6 @@ import BookmarkButton from "./BookmarkButton";
 
 type EvidenceCardProps = {
   item: Evidence;
-  isBookmarked: boolean;
-  onToggleBookmark: () => void;
   onOpen: () => void;
 };
 
@@ -16,11 +14,7 @@ function EvidenceCard(props: EvidenceCardProps) {
 
   return (
     <div className="evidence-card" onClick={props.onOpen}>
-      <BookmarkButton
-        evidenceTitle={item.title}
-        isBookmarked={props.isBookmarked}
-        onToggle={props.onToggleBookmark}
-      />
+      <BookmarkButton evidenceId={item.id} evidenceTitle={item.title} />
       <h3>{item.title}</h3>
       <div className="evidence-meta">
         {item.id} &middot; {item.type} &middot; {formatDate(item.timestamp)}

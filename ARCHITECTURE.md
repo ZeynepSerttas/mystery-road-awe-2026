@@ -6,6 +6,7 @@ src/react/
   loadCaseData.ts       loads the case data once at the start
   shell/                frame of the app: header, nav, loading, not found
   components/           shared: Panel, Badge
+  bookmarks/            owns the bookmarks (Context)
   dashboard/            one folder per view (feature)
   people-locations/
   timeline/
@@ -37,3 +38,26 @@ presentational.
 
 Borderline: `RecentEvidenceList` and `RecentTimelineList` mostly draw, but they
 also pick the last 5 items themselves.
+
+# Bookmarks: Context or props?
+
+The bookmarks are in a Context (`bookmarks/BookmarksContext.tsx`).
+
+Honest answer: at the current size, props would have been good enough. The
+callback only went through three components (`App`, `EvidencePage`,
+`EvidenceCard`) to the bookmark button. Notes and review status still use props
+for that reason.
+
+Context is still worth it for the bookmarks: they are used on three pages, and
+in Exercise 7 they come from a server. Pages only call `useBookmarks()` and get
+`bookmarkIds` and `toggleBookmark(id)`. They do not know where the data comes
+from, so only `BookmarksContext.tsx` has to change.
+
+For Exercise 7, in `BookmarksContext.tsx`:
+
+- `toggleBookmark` sends "add" or "remove" to the server instead of saving to
+  localStorage.
+- A message from the server goes through the same functions, e.g.
+  `setBookmarkIds((ids) => addBookmark(ids, message.id))`.
+- `addBookmark` and `removeBookmark` are safe to run twice, so a message that
+  arrives twice does no harm.

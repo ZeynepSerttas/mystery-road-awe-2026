@@ -1,3 +1,4 @@
+import { useBookmarks } from "../bookmarks/BookmarksContext";
 import type { CaseData } from "../loadCaseData";
 import type { Notes } from "../storage";
 import BookmarkList from "./BookmarkList";
@@ -6,12 +7,12 @@ import NotesList from "./NotesList";
 
 type WorkspacePageProps = {
   data: CaseData;
-  bookmarkIds: readonly string[];
   notes: Notes;
 };
 
 function WorkspacePage(props: WorkspacePageProps) {
-  const bookmarkedItems = props.data.evidence.filter((item) => props.bookmarkIds.includes(item.id));
+  const { bookmarkIds } = useBookmarks();
+  const bookmarkedItems = props.data.evidence.filter((item) => bookmarkIds.includes(item.id));
 
   return (
     <section className="view active">
