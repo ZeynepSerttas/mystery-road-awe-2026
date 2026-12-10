@@ -13,7 +13,40 @@ export type EvidenceFilterValues = {
   sort: string;
 };
 
-export type FilterField = keyof EvidenceFilterValues;
+// The sort order is not a filter, it has its own action
+export type FilterField = Exclude<keyof EvidenceFilterValues, "sort">;
+
+export const initialFilters: EvidenceFilterValues = {
+  search: "",
+  type: "",
+  person: "",
+  location: "",
+  status: "",
+  relevance: "",
+  sort: "date-desc",
+};
+
+// Everything that can happen to the filters
+export type FilterAction =
+  | { type: "SET_FILTER"; field: FilterField; value: string }
+  | { type: "SET_SORT"; value: string }
+  | { type: "CLEAR_FILTERS" };
+
+// Gets the old filters and an action, returns the new filters
+export function filterReducer(
+  filters: EvidenceFilterValues,
+  action: FilterAction,
+): EvidenceFilterValues {
+  switch (action.type) {
+    case "SET_FILTER":
+      return { ...filters, [action.field]: action.value };
+    case "SET_SORT":
+      return { ...filters, sort: action.value };
+    case "CLEAR_FILTERS":
+      // The sort order stays, like in the vanilla app
+      return { ...initialFilters, sort: filters.sort };
+  }
+}
 
 // Works out the list to show from the full list and the filters. Called on
 // every render, the result is never stored in state.

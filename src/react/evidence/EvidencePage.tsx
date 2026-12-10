@@ -1,12 +1,11 @@
-import { useState } from "react";
+import { useReducer } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { CaseData } from "../loadCaseData";
 import type { Notes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
-import { filterAndSortEvidence } from "./filterEvidence";
-import type { FilterField } from "./filterEvidence";
+import { filterAndSortEvidence, filterReducer, initialFilters } from "./filterEvidence";
 import type { EvidenceChanges } from "./updateEvidence";
 
 type EvidencePageProps = {
@@ -21,13 +20,7 @@ type EvidencePageProps = {
 function EvidencePage(props: EvidencePageProps) {
   const evidence = props.data.evidence;
 
-  const [search, setSearch] = useState("");
-  const [type, setType] = useState("");
-  const [person, setPerson] = useState("");
-  const [location, setLocation] = useState("");
-  const [status, setStatus] = useState("");
-  const [relevance, setRelevance] = useState("");
-  const [sort, setSort] = useState("date-desc");
+  const [filters, dispatch] = useReducer(filterReducer, initialFilters);
 
   const navigate = useNavigate();
   // /evidence -> undefined, /evidence/E04 -> "E04", then the details are open
@@ -35,7 +28,6 @@ function EvidencePage(props: EvidencePageProps) {
   const openItem = evidence.find((item) => item.id === evidenceId);
 
   // Derived: calculated fresh on every render, not stored in state
-  const filters = { search, type, person, location, status, relevance, sort };
   const visibleEvidence = filterAndSortEvidence(evidence, props.data.people, filters);
 
   // Every type once, for the type dropdown
@@ -47,26 +39,6 @@ function EvidencePage(props: EvidencePageProps) {
     }
   }
 
-  function handleFilterChange(field: FilterField, value: string) {
-    if (field === "search") setSearch(value);
-    if (field === "type") setType(value);
-    if (field === "person") setPerson(value);
-    if (field === "location") setLocation(value);
-    if (field === "status") setStatus(value);
-    if (field === "relevance") setRelevance(value);
-    if (field === "sort") setSort(value);
-  }
-
-  // The sort order stays, like in the vanilla app
-  function handleClearFilters() {
-    setSearch("");
-    setType("");
-    setPerson("");
-    setLocation("");
-    setStatus("");
-    setRelevance("");
-  }
-
   return (
     <section className="view active">
       <h2>Evidence Catalogue</h2>
@@ -76,8 +48,7 @@ function EvidencePage(props: EvidencePageProps) {
         people={props.data.people}
         locations={props.data.locations}
         values={filters}
-        onChange={handleFilterChange}
-        onClear={handleClearFilters}
+        dispatch={dispatch}
       />
 
       {evidenceId && !openItem && (
