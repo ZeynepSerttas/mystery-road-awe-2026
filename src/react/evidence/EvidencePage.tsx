@@ -5,6 +5,7 @@ import { loadNotes, saveBookmarks, saveNotes } from "../storage";
 import EvidenceCard from "./EvidenceCard";
 import EvidenceDetail from "./EvidenceDetail";
 import EvidenceFilters from "./EvidenceFilters";
+import type { FilterField } from "./filterEvidence";
 
 type EvidencePageProps = {
   data: CaseData;
@@ -14,6 +15,14 @@ function EvidencePage(props: EvidencePageProps) {
   const [bookmarkIds, setBookmarkIds] = useState(props.data.bookmarks);
   const [notes, setNotes] = useState(() => loadNotes());
 
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState("");
+  const [person, setPerson] = useState("");
+  const [location, setLocation] = useState("");
+  const [status, setStatus] = useState("");
+  const [relevance, setRelevance] = useState("");
+  const [sort, setSort] = useState("date-desc");
+
   const navigate = useNavigate();
   // /evidence -> undefined, /evidence/E04 -> "E04", then the details are open
   const { evidenceId } = useParams();
@@ -22,10 +31,30 @@ function EvidencePage(props: EvidencePageProps) {
   // Every type once, for the type dropdown
   const types: string[] = [];
   for (const item of props.data.evidence) {
-    const type = item.type.toLowerCase();
-    if (!types.includes(type)) {
-      types.push(type);
+    const itemType = item.type.toLowerCase();
+    if (!types.includes(itemType)) {
+      types.push(itemType);
     }
+  }
+
+  function handleFilterChange(field: FilterField, value: string) {
+    if (field === "search") setSearch(value);
+    if (field === "type") setType(value);
+    if (field === "person") setPerson(value);
+    if (field === "location") setLocation(value);
+    if (field === "status") setStatus(value);
+    if (field === "relevance") setRelevance(value);
+    if (field === "sort") setSort(value);
+  }
+
+  // The sort order stays, like in the vanilla app
+  function handleClearFilters() {
+    setSearch("");
+    setType("");
+    setPerson("");
+    setLocation("");
+    setStatus("");
+    setRelevance("");
   }
 
   function handleToggleBookmark(id: string) {
@@ -47,7 +76,14 @@ function EvidencePage(props: EvidencePageProps) {
     <section className="view active">
       <h2>Evidence Catalogue</h2>
 
-      <EvidenceFilters types={types} people={props.data.people} locations={props.data.locations} />
+      <EvidenceFilters
+        types={types}
+        people={props.data.people}
+        locations={props.data.locations}
+        values={{ search, type, person, location, status, relevance, sort }}
+        onChange={handleFilterChange}
+        onClear={handleClearFilters}
+      />
 
       {evidenceId && !openItem && (
         <p>
