@@ -1,14 +1,35 @@
-function WorkspacePage() {
-  // Link to the same view in the vanilla app, which still has the working version
-  const vanillaUrl = import.meta.env.BASE_URL + "#workspace";
+import type { CaseData } from "../loadCaseData";
+import { loadNotes } from "../storage";
+import BookmarkList from "./BookmarkList";
+import HypothesisForm from "./HypothesisForm";
+import NotesList from "./NotesList";
+
+type WorkspacePageProps = {
+  data: CaseData;
+};
+
+function WorkspacePage(props: WorkspacePageProps) {
+  const bookmarkedItems = props.data.evidence.filter((item) =>
+    props.data.bookmarks.includes(item.id),
+  );
 
   return (
     <section className="view active">
       <h2>Investigator Workspace</h2>
-      <p className="hint-text">This view has not been migrated to React yet.</p>
-      <p>
-        <a href={vanillaUrl}>Open it in the vanilla app</a>
-      </p>
+
+      <div className="workspace-grid">
+        <div className="workspace-col">
+          <h3>Bookmarked Evidence</h3>
+          <BookmarkList items={bookmarkedItems} />
+        </div>
+        <div className="workspace-col">
+          <h3>Personal Notes</h3>
+          <p className="hint-text">Notes are written in the details of an evidence item.</p>
+          <NotesList evidence={props.data.evidence} notes={loadNotes()} />
+        </div>
+      </div>
+
+      <HypothesisForm people={props.data.people} evidence={props.data.evidence} />
     </section>
   );
 }

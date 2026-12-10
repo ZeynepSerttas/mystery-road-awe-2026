@@ -1,27 +1,12 @@
 import { Link, useSearchParams } from "react-router";
-import type { Location } from "../../types";
 import type { CaseData } from "../loadCaseData";
+import { getLocationNames } from "../lookups";
 import TimelineFilters from "./TimelineFilters";
 import TimelineEventItem from "./TimelineEventItem";
 
 type TimelinePageProps = {
   data: CaseData;
 };
-
-// Turns location ids into readable text, e.g. "L01 - Robotics Lab".
-// If an id is unknown, just show the id.
-function getLocationNames(locationIds: string[], locations: Location[]): string[] {
-  const names: string[] = [];
-  for (const id of locationIds) {
-    const location = locations.find((loc) => loc.id === id);
-    if (location) {
-      names.push(location.id + " - " + location.name);
-    } else {
-      names.push(id);
-    }
-  }
-  return names;
-}
 
 // FEATURE: takes the case data, works out what to show (event types, location
 // names) and passes it down. How it looks is the job of TimelineFilters and

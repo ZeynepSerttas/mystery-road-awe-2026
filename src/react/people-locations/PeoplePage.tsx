@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { CaseData } from "../loadCaseData";
 import PersonCard from "./PersonCard";
-import { getEvidenceForPerson } from "./personEvidence";
+import { getEvidenceForPerson } from "../lookups";
 
 type PeoplePageProps = {
   data: CaseData;

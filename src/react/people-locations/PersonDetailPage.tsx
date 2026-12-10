@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router";
 import Panel from "../components/Panel";
 import type { CaseData } from "../loadCaseData";
 import PersonCard from "./PersonCard";
-import { getEvidenceForPerson } from "./personEvidence";
+import { getEvidenceForPerson } from "../lookups";
 
 type PersonDetailPageProps = {
   data: CaseData;

@@ -27,7 +27,7 @@ function App(props: AppProps) {
         <Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage data={props.data} />} />
-          <Route path="/evidence" element={<EvidencePage />} />
+          <Route path="/evidence/:evidenceId?" element={<EvidencePage data={props.data} />} />
 
           {/* TeamLayout shows the heading and tabs, the child route goes into its <Outlet /> */}
           <Route path="/team" element={<TeamLayout />}>
@@ -38,7 +38,7 @@ function App(props: AppProps) {
           </Route>
 
           <Route path="/timeline" element={<TimelinePage data={props.data} />} />
-          <Route path="/workspace" element={<WorkspacePage />} />
+          <Route path="/workspace" element={<WorkspacePage data={props.data} />} />
 
           {/* Throwaway page for Exercise 4 Demo 4, only reachable by typing #/key-demo */}
           <Route path="/key-demo" element={<KeyDemoPage />} />

@@ -840,6 +840,12 @@ a.tab-btn {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
 }
 
+/* Evidence details as a box on top of the list (React app) */
+.modal-box.evidence-detail {
+  max-width: 800px;
+  margin-top: 0;
+}
+
 .modal-close-btn {
   float: right;
   background: none;
